@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAME_CEO_95.EXE - 스탠다드 쟁탈전 | 중앙대 K-MOOC 〈게임인문학〉</title>
+  <style>
+    @font-face {
+      font-family: 'DungGeunMo';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --teal: #008080;
+      --gray: #c0c0c0;
+      --gray-light: #dfdfdf;
+      --gray-dark: #808080;
+      --white: #ffffff;
+      --black: #000000;
+      --navy: #000080;
+      --navy-grad: #1084d0;
+      --bsod: #0000aa;
+      --yellow: #ffffcc;
+      --green-term: #00ff66;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background-color: var(--teal);
+      font-family: 'DungGeunMo', 'Malgun Gothic', 'Dotum', monospace;
+      font-size: 13px; color: var(--black);
+      overflow-x: hidden; user-select: none;
+    }
+
+    .mono { font-family: 'DungGeunMo', 'Courier New', monospace; }
+
+    /* Win95 3D Bevels */
+    .bevel-out {
+      background: var(--gray);
+      border-top: 2px solid var(--white); border-left: 2px solid var(--white);
+      border-right: 2px solid var(--black); border-bottom: 2px solid var(--black);
+      box-shadow: inset -1px -1px 0 var(--gray-dark), inset 1px 1px 0 var(--gray-light);
+    }
+    .bevel-in {
+      background: var(--white);
+      border-top: 2px solid var(--gray-dark); border-left: 2px solid var(--gray-dark);
+      border-right: 2px solid var(--white); border-bottom: 2px solid var(--white);
+      box-shadow: inset 1px 1px 0 var(--black);
+    }
+
+    .win-btn {
+      font-family: inherit; font-size: 12px;
+      background: var(--gray); color: var(--black);
+      padding: 6px 11px; cursor: pointer;
+      border-top: 2px solid var(--white); border-left: 2px solid var(--white);
+      border-right: 2px solid var(--black); border-bottom: 2px solid var(--black);
+      box-shadow: inset -1px -1px 0 var(--gray-dark);
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      white-space: nowrap; border-radius: 0;
+    }
+    .win-btn:hover:not(:disabled) { filter: brightness(1.06); }
+    .win-btn:active:not(:disabled) {
+      border-top: 2px solid var(--black); border-left: 2px solid var(--black);
+      border-right: 2px solid var(--white); border-bottom: 2px solid var(--white);
+      box-shadow: inset 1px 1px 0 var(--gray-dark);
+      transform: translate(1px, 1px);
+    }
+    .win-btn:disabled { color: #777; text-shadow: 1px 1px 0 #fff; cursor: not-allowed; }
+    .win-btn-primary { font-weight: bold; outline: 1px solid #000; }
+
+    /* Win95 Boot Splash & Round Transition Overlay */
+    #boot-splash {
+      position: fixed; inset: 0; background: #000; color: #fff;
+      z-index: 999; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px;
+      cursor: pointer; text-align: center; padding: 20px;
+    }
+    #boot-splash.gone { display: none !important; pointer-events: none !important; }
+    .boot-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 24px; color: #ffff00; font-weight: bold;
+    }
+    .boot-bar-wrap { width: 280px; max-width: 85vw; height: 20px; border: 2px solid #c0c0c0; padding: 2px; background: #111; }
+    .boot-bar-fill { height: 100%; width: 0%; background: repeating-linear-gradient(90deg, #1084d0 0px, #1084d0 10px, #000 10px, #000 13px); transition: width 2.1s linear; }
+    .tip-box {
+      max-width: 560px; width: 92%; background: #0a192f; border: 1px solid #4fd1c5;
+      padding: 10px 14px; text-align: left; font-size: 12.5px; line-height: 1.55; color: #e2e8f0;
+    }
+    .tip-box strong { color: #ffd700; display: block; margin-bottom: 4px; }
+
+    #round-loader {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      z-index: 180; display: none; align-items: center; justify-content: center; padding: 16px;
+      cursor: pointer;
+    }
+    #round-loader.open { display: flex; }
+    .loader-win { width: 100%; max-width: 480px; }
+    .loader-bar-wrap { width: 100%; height: 18px; background: #fff; border: 2px inset #808080; padding: 2px; }
+    .loader-bar-fill { height: 100%; width: 0%; background: repeating-linear-gradient(90deg, #000080 0px, #000080 10px, #c0c0c0 10px, #c0c0c0 12px); transition: width 0.85s linear; }
+
+    /* Desktop & Icons */
+    #desktop {
+      position: relative; width: 100%; min-height: 100vh;
+      padding: 12px 12px 54px 12px;
+      display: flex; justify-content: center; align-items: flex-start;
+    }
+    .desktop-icons {
+      position: fixed; top: 12px; left: 10px;
+      display: flex; flex-direction: column; gap: 14px; width: 88px; z-index: 2;
+    }
+    .desktop-icon {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      gap: 4px; padding: 4px 2px; cursor: pointer;
+      color: #fff; font-size: 11px; line-height: 1.25;
+      text-shadow: 1px 1px 0 #000; border: 1px dotted transparent;
+      background: transparent; font-family: inherit;
+    }
+    .desktop-icon:hover { background: rgba(0, 0, 128, 0.45); border-color: #fff; }
+    .desktop-icon .ico-svg { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
+
+    /* Main Window */
+    .window {
+      width: 100%; max-width: 860px; margin-left: 88px; z-index: 5;
+      display: flex; flex-direction: column;
+    }
+    .title-bar {
+      background: linear-gradient(90deg, var(--navy), var(--navy-grad));
+      color: var(--white); padding: 4px 6px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: bold; font-size: 12px;
+    }
+    .title-left { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .win-controls { display: flex; gap: 3px; flex-shrink: 0; }
+    .win-ctrl-btn {
+      width: 18px; height: 16px; padding: 0; font-size: 11px; font-weight: bold; line-height: 1;
+      background: var(--gray); color: var(--black);
+      border-top: 2px solid var(--white); border-left: 2px solid var(--white);
+      border-right: 2px solid var(--black); border-bottom: 2px solid var(--black);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .win-ctrl-btn:active {
+      border-top: 2px solid var(--black); border-left: 2px solid var(--black);
+      border-right: 2px solid var(--white); border-bottom: 2px solid var(--white);
+    }
+
+    .menubar {
+      display: flex; flex-wrap: wrap; gap: 2px; padding: 2px 4px;
+      background: var(--gray); border-bottom: 1px solid var(--gray-dark);
+    }
+    .menu-item {
+      background: transparent; border: 1px solid transparent;
+      padding: 2px 8px; font-size: 12px; font-family: inherit; cursor: pointer;
+    }
+    .menu-item:hover { background: var(--navy); color: var(--white); }
+
+    .window-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* HUD */
+    .hud-top { display: flex; gap: 8px; align-items: stretch; }
+    .visual-boxes { display: flex; gap: 6px; flex-shrink: 0; }
+    .mascot-box, .hq-box {
+      width: 92px; padding: 5px 4px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center;
+    }
+    .mini-tag {
+      font-size: 10px; padding: 1px 4px; background: var(--navy); color: #fff; width: 100%;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .hq-tag { background: #005555; }
+
+    .stats-grid { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .stat-card { padding: 5px 7px; display: flex; flex-direction: column; gap: 4px; }
+    .stat-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: bold; }
+    .meter-track {
+      height: 12px; background: #fff;
+      border-top: 2px solid var(--gray-dark); border-left: 2px solid var(--gray-dark);
+      border-right: 1px solid var(--white); border-bottom: 1px solid var(--white);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%; width: 50%; transition: width 0.35s ease;
+      background: repeating-linear-gradient(90deg, #000080 0px, #000080 7px, #c0c0c0 7px, #c0c0c0 9px);
+    }
+    .meter-fill.danger {
+      background: repeating-linear-gradient(90deg, #cc0000 0px, #cc0000 7px, #ffcccc 7px, #ffcccc 9px);
+    }
+    .meter-fill.good {
+      background: repeating-linear-gradient(90deg, #007700 0px, #007700 7px, #ccffcc 7px, #ccffcc 9px);
+    }
+
+    /* Intro & Registration Screen */
+    .intro-banner {
+      background: linear-gradient(135deg, #000080, #004d66);
+      color: #fff; padding: 16px 14px; text-align: center; border: 2px inset #fff;
+    }
+    .intro-banner h1 { margin: 0 0 6px 0; font-size: 24px; color: #ffff00; text-shadow: 2px 2px 0 #000; }
+    .intro-banner p { margin: 0; font-size: 13px; line-height: 1.6; color: #e6ffff; }
+    .course-tag {
+      display: inline-block; margin-top: 8px; padding: 3px 9px;
+      background: var(--gray); color: var(--navy); font-weight: bold; font-size: 11px; border: 1px solid #fff;
+    }
+    .info-strip {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--yellow); border: 1px solid #808000; padding: 7px 10px; font-size: 12px;
+    }
+    .reg-box {
+      padding: 12px; background: #fff; display: flex; flex-direction: column; gap: 8px;
+    }
+    .reg-header {
+      text-align: center; font-weight: bold; font-size: 14px; color: var(--navy);
+      border-bottom: 2px double #000080; padding-bottom: 5px;
+    }
+    .reg-input-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .reg-input { flex: 1; min-width: 150px; padding: 6px 8px; font-family: inherit; font-size: 13px; }
+
+    /* Gameplay */
+    .round-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
+      background: var(--gray-light); border: 1px solid var(--gray-dark); padding: 5px 8px; font-size: 12px;
+    }
+    .badge-year { background: #800000; color: #fff; padding: 2px 7px; font-weight: bold; font-size: 11px; }
+    .badge-week { background: var(--navy); color: #fff; padding: 2px 7px; font-size: 11px; }
+    .badge-branch { background: #b91c1c; color: #ffff00; padding: 2px 7px; font-size: 11px; font-weight: bold; }
+
+    .event-card { padding: 12px; background: #fff; line-height: 1.65; }
+    .event-title { margin: 0 0 7px 0; font-size: 16px; color: var(--navy); border-bottom: 1px dashed #999; padding-bottom: 6px; }
+    .event-desc { margin: 0; font-size: 13.5px; color: #111; }
+
+    .kw-link {
+      color: #0000ee; text-decoration: underline; cursor: pointer; font-weight: bold;
+      background: #eef6ff; padding: 0 2px;
+    }
+    .kw-link:hover { background: #000080; color: #ffff00; }
+
+    .choices-list { display: flex; flex-direction: column; gap: 7px; }
+    .choice-btn {
+      width: 100%; text-align: left; justify-content: flex-start; align-items: flex-start;
+      padding: 9px 10px; white-space: normal; line-height: 1.45; font-size: 13px; gap: 8px;
+    }
+    .choice-btn.reincarnation {
+      background: linear-gradient(90deg, #fff8cc, #ffe680);
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #996600; border-bottom: 2px solid #996600;
+      box-shadow: 0 0 8px rgba(255, 204, 0, 0.7);
+    }
+    .choice-num {
+      background: var(--navy); color: #fff; padding: 1px 6px; font-size: 11px; font-weight: bold;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .choice-btn.reincarnation .choice-num { background: #b8860b; color: #fff; }
+    .choice-body { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tag { font-size: 10px; padding: 1px 5px; border: 1px solid #666; background: #eee; color: #111; }
+    .tag-gamble { background: #fff3cd; border-color: #b58105; color: #7a5200; font-weight: bold; }
+    .tag-risk { background: #fde2e2; border-color: #b91c1c; color: #991b1b; font-weight: bold; }
+    .tag-reinc { background: #fef08a; border-color: #a16207; color: #854d0e; font-weight: bold; }
+    .tag-std { background: #dbeafe; border-color: #1d4ed8; color: #1e40af; }
+
+    /* In-Window PC통신 Ticker */
+    .in-ticker {
+      background: #000; color: var(--green-term);
+      border-top: 2px solid var(--gray-dark); border-left: 2px solid var(--gray-dark);
+      border-right: 2px solid var(--white); border-bottom: 2px solid var(--white);
+      display: flex; align-items: center; height: 26px; overflow: hidden; font-size: 12px;
+    }
+    .in-ticker-label {
+      background: #aa0000; color: #fff; font-weight: bold; padding: 0 8px; height: 100%;
+      display: flex; align-items: center; flex-shrink: 0;
+    }
+    .in-ticker-track { flex: 1; overflow: hidden; white-space: nowrap; }
+    .in-ticker-text { display: inline-block; padding-left: 100%; animation: marquee 24s linear infinite; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+    /* Rank Stamps & Ending View */
+    .rank-stamp {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 9px; font-weight: bold; font-size: 12px;
+      border: 2px solid #000; color: #fff; text-shadow: 1px 1px 0 #000;
+    }
+    .rank-Splus {
+      background: linear-gradient(45deg, #ff3b3b, #ffaa00, #00cc66, #0088ff, #cc00ff);
+      background-size: 250% 250%; animation: rainbow 3s ease infinite;
+    }
+    @keyframes rainbow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .rank-S { background: #d4a017; }
+    .rank-A { background: #0055cc; }
+    .rank-B { background: #1e8449; }
+    .rank-C { background: #d35400; }
+    .rank-F { background: #bb0000; }
+
+    .ending-layout { display: grid; grid-template-columns: 280px 1fr; gap: 10px; align-items: start; }
+    .card-preview-box {
+      padding: 6px; background: #222; text-align: center;
+      display: flex; flex-direction: column; gap: 6px; align-items: center;
+    }
+    .card-preview-box canvas { width: 100%; height: auto; display: block; border: 1px solid #fff; }
+    .tpl-switcher { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 100%; }
+    .tpl-btn { font-size: 10.5px; padding: 4px 3px; }
+    .tpl-btn.active { background: var(--navy); color: #fff; font-weight: bold; }
+
+    .ending-cert-head {
+      background: linear-gradient(90deg, #000080, #003366); color: #fff; padding: 10px 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      border: 2px inset #fff;
+    }
+    .ending-cert-head h2 { margin: 4px 0 0 0; font-size: 19px; color: #ffff00; }
+    .new-pill { background: #ff0055; color: #fff; padding: 2px 6px; font-size: 11px; border: 1px solid #fff; font-weight: bold; }
+
+    .timeline-log { max-height: 140px; overflow-y: auto; padding: 8px; background: #fff; font-size: 12px; line-height: 1.5; }
+    .timeline-row { padding: 4px 0; border-bottom: 1px dotted #ccc; }
+    .kmooc-card { background: var(--yellow); border: 1px solid #808000; padding: 9px 10px; font-size: 12.5px; line-height: 1.55; }
+    .delta-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .delta-chip { font-size: 12px; padding: 2px 7px; border: 1px solid #666; background: #eee; font-weight: bold; }
+    .delta-pos { background: #dcfce7; border-color: #166534; color: #166534; }
+    .delta-neg { background: #fee2e2; border-color: #991b1b; color: #991b1b; }
+
+    /* Modals (All hidden by default) */
+    .modal-window {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 60;
+    }
+    .modal-window.open { display: flex; }
+    .modal-box { width: 100%; max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; }
+    .modal-box.wide { max-width: 800px; }
+    .modal-body { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+
+    .filter-row { display: flex; flex-wrap: wrap; gap: 4px; }
+    .filter-btn.active { background: var(--navy); color: #fff; }
+    .dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+    .dex-card {
+      padding: 8px; font-size: 12px; line-height: 1.45;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .dex-card.locked { background: #d8d8d8; color: #333; }
+    .dex-card.secret { background: #222; color: #ffd700; border-color: #ffd700; }
+    .dex-card.unlocked { background: #fff; }
+    .hint-reveal {
+      background: #ffffcc; color: #111; border: 1px dashed #808000; padding: 5px 6px; font-size: 11.5px;
+    }
+
+    /* Keyword Dictionary Grid */
+    .dict-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+    .dict-card { background: #fff; padding: 8px; font-size: 12px; line-height: 1.5; border: 1px solid #808080; }
+    .dict-card .dict-term { font-weight: bold; color: var(--navy); font-size: 13px; }
+    .dict-card .dict-week { font-size: 10.5px; color: #555; margin-bottom: 4px; }
+
+    /* Floating Non-Blocking NOTEPAD.EXE */
+    #notepad-win {
+      position: fixed; right: 18px; top: 56px; width: 330px; max-width: calc(100vw - 24px);
+      z-index: 120; display: none; flex-direction: column;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.45);
+    }
+    #notepad-win.open { display: flex; }
+    .notepad-paper {
+      background: #fff; padding: 10px; min-height: 100px; font-size: 12.5px; line-height: 1.6;
+      border-top: 2px solid var(--gray-dark); border-left: 2px solid var(--gray-dark);
+      border-right: 2px solid var(--white); border-bottom: 2px solid var(--white);
+    }
+
+    /* Pop-up Storm Minigame Layer */
+    #popup-storm-layer {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
+      z-index: 150; display: none; flex-direction: column; align-items: center; padding: 16px;
+    }
+    #popup-storm-layer.open { display: flex; }
+    .storm-hud {
+      width: 100%; max-width: 540px; padding: 10px; z-index: 155;
+      display: flex; flex-direction: column; gap: 6px; text-align: center;
+    }
+    .storm-timer-track { height: 16px; background: #fff; border: 2px inset #808080; overflow: hidden; }
+    .storm-timer-fill { height: 100%; width: 100%; background: #cc0000; transition: width 0.1s linear; }
+    .storm-popup {
+      position: fixed; width: 250px; max-width: 82vw; z-index: 160;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+    }
+
+    /* Full-Viewport Win95 BSOD */
+    #bsod-screen {
+      position: fixed; inset: 0; background: var(--bsod); color: #fff;
+      z-index: 200; display: none; flex-direction: column; justify-content: center; align-items: center;
+      padding: 16px; overflow-y: auto;
+    }
+    #bsod-screen.open { display: flex; animation: bsodShake 0.35s ease; }
+    @keyframes bsodShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-8px, 4px); }
+      50% { transform: translate(8px, -4px); }
+      75% { transform: translate(-4px, -2px); }
+    }
+    .bsod-wrap {
+      max-width: 840px; width: 100%; display: grid; grid-template-columns: 1fr 250px; gap: 16px; align-items: center;
+    }
+    .bsod-box { line-height: 1.65; font-size: 13.5px; }
+    .bsod-title { display: inline-block; background: var(--gray); color: var(--bsod); font-weight: bold; padding: 2px 10px; margin-bottom: 10px; }
+    .cursor-blink { display: inline-block; width: 9px; height: 15px; background: #fff; vertical-align: middle; animation: blink 0.8s steps(2, start) infinite; }
+    @keyframes blink { to { visibility: hidden; } }
+
+    /* Bottom Taskbar & Start Menu */
+    .taskbar {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 36px;
+      background: var(--gray); border-top: 2px solid var(--white);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 2px 4px; gap: 4px; z-index: 50;
+    }
+    .taskbar-left { display: flex; align-items: center; gap: 4px; overflow: hidden; }
+    .start-btn { height: 28px; font-weight: bold; padding: 2px 10px; }
+    .task-btn { height: 28px; padding: 2px 8px; font-size: 12px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+    .task-btn.active {
+      background: var(--gray-light);
+      border-top: 2px solid var(--black); border-left: 2px solid var(--black);
+      border-right: 2px solid var(--white); border-bottom: 2px solid var(--white);
+      font-weight: bold;
+    }
+    .tray {
+      height: 28px; padding: 0 8px; display: flex; align-items: center; gap: 8px;
+      background: var(--gray);
+      border-top: 2px solid var(--gray-dark); border-left: 2px solid var(--gray-dark);
+      border-right: 2px solid var(--white); border-bottom: 2px solid var(--white);
+      font-size: 12px; flex-shrink: 0;
+    }
+
+    #start-menu {
+      position: fixed; left: 4px; bottom: 36px; width: 245px;
+      display: none; z-index: 70; flex-direction: row;
+    }
+    #start-menu.open { display: flex; }
+    .start-stripe {
+      width: 24px; background: linear-gradient(180deg, var(--navy), var(--navy-grad));
+      color: #fff; writing-mode: vertical-rl; transform: rotate(180deg);
+      padding: 8px 2px; font-weight: bold; font-size: 12px; letter-spacing: 1px;
+    }
+    .start-list { flex: 1; display: flex; flex-direction: column; padding: 3px; }
+    .start-item {
+      background: transparent; border: none; text-align: left; padding: 7px 8px;
+      font-family: inherit; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .start-item:hover { background: var(--navy); color: #fff; }
+    .start-sep { height: 1px; background: var(--gray-dark); border-bottom: 1px solid var(--white); margin: 3px 0; }
+
+    #toast {
+      position: fixed; top: 12px; right: 12px; background: var(--yellow);
+      border: 2px solid #000; padding: 7px 12px; font-size: 12px;
+      z-index: 300; display: none; box-shadow: 3px 3px 0 rgba(0,0,0,0.35);
+    }
+    #toast.show { display: block; }
+    .hidden { display: none !important; }
+
+    /* Responsive Mobile */
+    @media (max-width: 780px) {
+      #desktop { flex-direction: column; align-items: stretch; padding: 8px 6px 52px 6px; }
+      .desktop-icons { position: static; flex-direction: row; width: 100%; justify-content: space-around; margin-bottom: 8px; gap: 4px; }
+      .desktop-icon { width: 78px; font-size: 10px; }
+      .window { margin-left: 0; }
+      .hud-top { flex-direction: column; }
+      .visual-boxes { width: 100%; }
+      .mascot-box, .hq-box { flex: 1; width: auto; flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 6px; }
+      .mini-tag { width: auto; padding: 2px 6px; }
+      .ending-layout { grid-template-columns: 1fr; }
+      .bsod-wrap { grid-template-columns: 1fr; }
+      .intro-banner h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. Win95 Boot Splash (Skippable on click, auto-advances in 2.2s) -->
+  <div id="boot-splash" title="클릭하여 바로 시작">
+    <div class="boot-logo">
+      <span>🪟</span>
+      <span>WINDOWS 95 · GAME_CEO_95.EXE</span>
+    </div>
+    <div style="font-size:12px;color:#ccc;">중앙대학교 K-MOOC 〈게임인문학〉 공식 인터랙티브 체험판 부팅 중...</div>
+    <div class="boot-bar-wrap"><div id="boot-bar-fill" class="boot-bar-fill"></div></div>
+    <div class="tip-box">
+      <strong>💡 오늘의 게임인문학 한 줄 팁</strong>
+      <span id="boot-tip-text">로딩 중...</span>
+    </div>
+    <button type="button" class="win-btn" id="btn-skip-boot">▶ 바로 시작하기</button>
+  </div>
+
+  <!-- Round Transition Loading Bar with Random Trivia Tip -->
+  <div id="round-loader" title="클릭하여 건너뛰기">
+    <div class="loader-win bevel-out">
+      <div class="title-bar">
+        <div class="title-left"><span>⏳</span><span id="loader-title">다음 시대로 이동 중...</span></div>
+      </div>
+      <div style="padding:12px;display:flex;flex-direction:column;gap:10px;">
+        <div class="loader-bar-wrap"><div id="loader-bar-fill" class="loader-bar-fill"></div></div>
+        <div class="kmooc-card" style="margin:0;">
+          <strong>💡 오늘의 게임인문학 한 줄 팁</strong>
+          <div id="loader-tip-text" style="margin-top:4px;"></div>
+        </div>
+        <div style="text-align:right;font-size:11px;color:#555;">(화면을 클릭하면 즉시 넘어갑니다)</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="desktop">
+    <!-- Desktop Shortcut Icons -->
+    <nav class="desktop-icons" aria-label="바탕화면 아이콘">
+      <button type="button" class="desktop-icon" id="ico-game">
+        <div class="ico-svg">
+          <svg width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="2" y="1" width="12" height="14" fill="#000080" stroke="#fff" stroke-width="1"/>
+            <rect x="4" y="2" width="8" height="4" fill="#c0c0c0"/>
+            <rect x="9" y="3" width="2" height="2" fill="#000"/>
+            <rect x="4" y="8" width="8" height="6" fill="#ffffcc"/>
+            <rect x="5" y="10" width="6" height="1" fill="#000080"/>
+            <rect x="5" y="12" width="4" height="1" fill="#808080"/>
+          </svg>
+        </div>
+        <span>GAME_CEO<br>_95.EXE</span>
+      </button>
+
+      <button type="button" class="desktop-icon" id="ico-dex">
+        <div class="ico-svg">
+          <svg width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="2" y="1" width="11" height="14" fill="#fff" stroke="#000" stroke-width="1"/>
+            <rect x="4" y="4" width="7" height="1" fill="#000080"/>
+            <rect x="4" y="7" width="7" height="1" fill="#808080"/>
+            <rect x="4" y="10" width="5" height="1" fill="#808080"/>
+            <rect x="10" y="10" width="4" height="4" fill="#ffd700" stroke="#000" stroke-width="1"/>
+          </svg>
+        </div>
+        <span>엔딩도감.TXT<br>(<span id="icon-dex-cnt">0</span>/30)</span>
+      </button>
+
+      <button type="button" class="desktop-icon" id="ico-dict">
+        <div class="ico-svg">
+          <svg width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="1" y="2" width="14" height="12" fill="#ffff99" stroke="#000" stroke-width="1"/>
+            <rect x="6" y="4" width="4" height="1" fill="#000080"/>
+            <rect x="9" y="5" width="1" height="2" fill="#000080"/>
+            <rect x="7" y="7" width="2" height="2" fill="#000080"/>
+            <rect x="7" y="10" width="2" height="2" fill="#000080"/>
+          </svg>
+        </div>
+        <span>키워드사전<br>.HLP</span>
+      </button>
+
+      <button type="button" class="desktop-icon" id="ico-course">
+        <div class="ico-svg">
+          <svg width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <circle cx="8" cy="8" r="6" fill="#1084d0" stroke="#fff" stroke-width="1"/>
+            <rect x="3" y="7" width="10" height="2" fill="#ffff00"/>
+            <rect x="7" y="3" width="2" height="10" fill="#ffff00"/>
+          </svg>
+        </div>
+        <span>게임인문학<br>.URL</span>
+      </button>
+    </nav>
+
+    <!-- ONLY ONE OPEN WINDOW ON STARTUP -->
+    <main id="main-window" class="window bevel-out" role="application">
+      <div class="title-bar">
+        <div class="title-left">
+          <span>💾</span>
+          <span id="win-title-text">1995년 사업자등록 &amp; 창업 시작 - GAME_CEO_95.EXE</span>
+        </div>
+        <div class="win-controls">
+          <button type="button" class="win-ctrl-btn" id="btn-min" title="최소화">_</button>
+          <button type="button" class="win-ctrl-btn" id="btn-max" title="최대화">□</button>
+          <button type="button" class="win-ctrl-btn" id="btn-close-main" title="닫기">×</button>
+        </div>
+      </div>
+
+      <div class="menubar">
+        <button type="button" class="menu-item" id="menu-new">파일(F): 새 창업</button>
+        <button type="button" class="menu-item" id="menu-dex">도감(E): 30엔딩</button>
+        <button type="button" class="menu-item" id="menu-dict">사전(D): 키워드</button>
+        <button type="button" class="menu-item" id="menu-course">강좌(K): 게임인문학</button>
+      </div>
+
+      <div class="window-body">
+        <!-- HUD (Hidden on Intro, Visible during Gameplay & Ending) -->
+        <section id="hud-panel" class="hud-top hidden">
+          <div class="visual-boxes">
+            <div class="mascot-box bevel-in">
+              <div id="mascot-svg"></div>
+              <div id="mascot-mood" class="mini-tag">자신만만</div>
+            </div>
+            <div class="hq-box bevel-in">
+              <div id="hq-svg"></div>
+              <div id="hq-name" class="mini-tag hq-tag">반지하 단칸방</div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card bevel-out">
+              <div class="stat-head">
+                <span>💰 자금력</span>
+                <span id="val-funds" class="mono">50</span>
+              </div>
+              <div class="meter-track"><div id="bar-funds" class="meter-fill"></div></div>
+            </div>
+
+            <div class="stat-card bevel-out">
+              <div class="stat-head">
+                <span>❤️ 유저 민심</span>
+                <span id="val-comm" class="mono">50</span>
+              </div>
+              <div class="meter-track"><div id="bar-comm" class="meter-fill"></div></div>
+            </div>
+
+            <div class="stat-card bevel-out">
+              <div class="stat-head">
+                <span>⚙️ 표준·규격력</span>
+                <span id="val-std" class="mono">50</span>
+              </div>
+              <div class="meter-track"><div id="bar-std" class="meter-fill"></div></div>
+            </div>
+
+            <div class="stat-card bevel-out">
+              <div class="stat-head">
+                <span>⚖️ 신뢰·도덕성</span>
+                <span id="val-ethics" class="mono">50</span>
+              </div>
+              <div class="meter-track"><div id="bar-ethics" class="meter-fill"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 1: Intro & 1995 Business Registration -->
+        <section id="view-intro">
+          <div class="intro-banner">
+            <h1 class="mono">GAME_CEO_95.EXE - 스탠다드 쟁탈전</h1>
+            <p>
+              1995년부터 2026년까지 살아남는 <b>게임사 CEO 생존 시뮬레이션!</b><br />
+              <b>스탠다드 쟁탈전 · 바다이야기 심판 · 4천억 콘코드 위기 · 30종 멀티 엔딩</b><br />
+              단 하나의 지표라도 0이 되면 즉시 <b>Windows 95 블루스크린 돌연사</b>!
+            </p>
+            <div class="course-tag">중앙대학교 K-MOOC 〈게임인문학〉 공식 인터랙티브 체험판 (심호남 교수)</div>
+          </div>
+
+          <div class="bevel-in reg-box" style="margin-top:8px;">
+            <div class="info-strip">
+              <div>📖 엔딩 도감: <strong id="intro-dex-cnt">0</strong> / 30 (<span id="intro-dex-pct">0</span>%)</div>
+              <div>🏆 최고 랭크: <span id="intro-best-rank" class="rank-stamp rank-C">없음</span></div>
+              <div>👻 전생의 기억: <strong id="intro-reinc-status">미해금</strong></div>
+            </div>
+
+            <div class="reg-header">1995년 사업자등록 &amp; 창업 시작</div>
+            <div style="font-size:12px;color:#333;">
+              📅 개업 연월일: <b>1995년 12월 18일</b> &nbsp;|&nbsp; 📍 본점: <b>반지하 단칸방 (자본금 50)</b>
+            </div>
+
+            <div class="reg-input-row">
+              <label for="company-input" style="font-weight:bold;">회사명:</label>
+              <input id="company-input" class="bevel-in reg-input" type="text" maxlength="14" value="흑석소프트" />
+              <button type="button" class="win-btn" id="btn-rand-company">🎲 랜덤</button>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+              <button type="button" class="win-btn win-btn-primary" id="btn-start-game" style="flex:2;padding:10px 14px;font-size:14px;">
+                🕹️ 창업 시작 (1995년 개업)
+              </button>
+              <button type="button" class="win-btn" id="btn-intro-dex" style="flex:1;padding:10px 12px;">
+                📖 엔딩 도감
+              </button>
+              <button type="button" class="win-btn" id="btn-intro-course" style="padding:10px 12px;">
+                🎓 〈게임인문학〉 안내
+              </button>
+            </div>
+
+            <div style="font-size:11.5px;color:#333;border-top:1px dotted #999;padding-top:6px;line-height:1.55;">
+              • 본문의 <span class="kw-link" data-kw="호모 루덴스">파란 밑줄 키워드</span>를 클릭하면 게임 중단 없이 <b>NOTEPAD.EXE</b> 강의 팩트 메모장이 열립니다.<br />
+              • F랭크(블루스크린)를 한 번이라도 경험하면 <b>[★ 전생의 기억]</b> 황금 선택지가 해금됩니다!
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: Gameplay -->
+        <section id="view-play" class="hidden">
+          <div class="round-bar">
+            <div>
+              <span id="round-year" class="badge-year">1995년</span>
+              <strong id="round-num" style="margin-left:4px;">ROUND 1 / 12</strong>
+              <span id="round-branch-badge" class="badge-branch hidden">🚨 복선 발동!</span>
+            </div>
+            <span id="round-week" class="badge-week">1·5주차 스탠다드와 게임</span>
+          </div>
+
+          <div class="event-card bevel-in" style="margin-top:6px;">
+            <h2 id="event-title" class="event-title">이벤트 제목</h2>
+            <p id="event-desc" class="event-desc">이벤트 설명</p>
+          </div>
+
+          <div style="font-size:12px;font-weight:bold;color:#222;margin-top:6px;">
+            ▶ CEO의 결단을 선택하세요 (단축키 1~5):
+          </div>
+          <div id="choices-list" class="choices-list" style="margin-top:4px;"></div>
+        </section>
+
+        <!-- VIEW 3: Ending Screen + 6-Template PNG Card Generator -->
+        <section id="view-ending" class="hidden">
+          <div class="ending-cert-head">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span id="end-id-label" class="mono" style="font-size:12px;color:#ddd;">ENDING #01 / 30</span>
+                <span id="end-rank-stamp" class="rank-stamp rank-Splus">S+</span>
+                <span id="end-new-pill" class="new-pill hidden">NEW! 도감 등록</span>
+              </div>
+              <h2 id="end-title">엔딩 제목</h2>
+            </div>
+            <div style="text-align:right;font-size:12px;">
+              <div id="end-company" style="font-weight:bold;">흑석소프트</div>
+              <div class="mono" style="color:#ccc;">1995 - 2026</div>
+            </div>
+          </div>
+
+          <div class="ending-layout" style="margin-top:8px;">
+            <div class="card-preview-box bevel-in">
+              <canvas id="ending-canvas" width="800" height="1040"></canvas>
+              <div class="tpl-switcher" id="tpl-switcher">
+                <button type="button" class="win-btn tpl-btn" data-tpl="news">일간지 1면</button>
+                <button type="button" class="win-btn tpl-btn" data-tpl="mag">게임잡지</button>
+                <button type="button" class="win-btn tpl-btn" data-tpl="bsod">BSOD 진단서</button>
+                <button type="button" class="win-btn tpl-btn" data-tpl="biz">비즈니스호</button>
+                <button type="button" class="win-btn tpl-btn" data-tpl="cert">명예 상장</button>
+                <button type="button" class="win-btn tpl-btn" data-tpl="bbs">PC통신 공지</button>
+              </div>
+              <button type="button" class="win-btn win-btn-primary" id="btn-dl-ending" style="width:100%;">
+                🖼️ 결과 카드 PNG 저장
+              </button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="event-card bevel-in">
+                <p id="end-desc" style="margin:0 0 8px 0;font-size:13px;"></p>
+                <div id="end-stats-row" class="delta-row"></div>
+              </div>
+
+              <div class="kmooc-card">
+                <strong>🎓 중앙대학교 K-MOOC 〈게임인문학〉에서 진짜 역사를 확인하세요!</strong>
+                <div id="end-kmooc" style="margin-top:4px;"></div>
+                <div style="margin-top:6px;">
+                  <a href="https://www.kmooc.kr" target="_blank" rel="noopener" class="win-btn win-btn-primary" style="text-decoration:none;">
+                    📚 실제 역사가 궁금하다면? 〈게임인문학〉 보러가기
+                  </a>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-size:12px;font-weight:bold;margin-bottom:3px;">📜 30년 경영 타임라인</div>
+                <div id="end-timeline" class="timeline-log bevel-in"></div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" class="win-btn win-btn-primary" id="btn-end-restart" style="flex:1;">🔄 새 게임 시작</button>
+                <button type="button" class="win-btn" id="btn-end-dex">📖 엔딩 도감 (<span id="end-dex-cnt">0</span>/30)</button>
+                <button type="button" class="win-btn" id="btn-end-copy">📋 결과 복사</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live PC통신 Breaking News Ticker -->
+        <div class="in-ticker" aria-live="polite">
+          <div class="in-ticker-label">하이텔/천리안</div>
+          <div class="in-ticker-track">
+            <div id="ticker-text" class="in-ticker-text mono">
+              [PC통신 속보] 1995년 대한민국 게임 산업 태동기! 중앙대 K-MOOC 〈게임인문학〉 CEO 시뮬레이션에 오신 것을 환영합니다...
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Non-Blocking NOTEPAD.EXE -->
+  <aside id="notepad-win" class="bevel-out" aria-label="강의 팩트 메모장">
+    <div class="title-bar">
+      <div class="title-left"><span>📝</span><span id="np-title">NOTEPAD.EXE - 강의 팩트</span></div>
+      <button type="button" class="win-ctrl-btn" id="btn-close-np">×</button>
+    </div>
+    <div style="padding:6px;display:flex;flex-direction:column;gap:6px;">
+      <div id="np-week" style="font-size:11px;font-weight:bold;color:var(--navy);"></div>
+      <div id="np-body" class="notepad-paper"></div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" class="win-btn" id="btn-close-np2">닫기</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Pop-up Blocker Minigame Layer (Round 6) -->
+  <div id="popup-storm-layer" aria-live="assertive">
+    <div class="storm-hud bevel-out">
+      <div style="font-size:15px;font-weight:bold;color:#cc0000;" id="storm-headline">🚨 악성 팝업 &amp; 불법 크랙 폭주!</div>
+      <div style="font-size:12px;">10초 안에 화면의 경고창 7개를 모두 <b>[X]</b> 또는 <b>[차단]</b>하세요! (남은 창: <strong id="storm-left">7</strong>개)</div>
+      <div class="storm-timer-track"><div id="storm-timer-fill" class="storm-timer-fill"></div></div>
+    </div>
+    <div id="storm-popups-container"></div>
+  </div>
+
+  <!-- Bottom Taskbar -->
+  <footer class="taskbar">
+    <div class="taskbar-left">
+      <button type="button" class="win-btn start-btn" id="btn-start-menu">🪟 시작</button>
+      <button type="button" id="task-main" class="win-btn task-btn active">💾 GAME_CEO_95.EXE</button>
+    </div>
+    <div class="tray">
+      <button type="button" id="mute-btn" class="win-btn" style="padding:1px 6px;height:22px;" title="사운드 ON/OFF">🔊</button>
+      <span id="tray-clock" class="mono">1995년</span>
+    </div>
+  </footer>
+
+  <!-- Start Popup Menu -->
+  <div id="start-menu" class="bevel-out">
+    <div class="start-stripe">Windows 95</div>
+    <div class="start-list">
+      <button type="button" class="start-item" id="sm-new">🕹️ 새 게임 시작</button>
+      <button type="button" class="start-item" id="sm-dex">📖 엔딩 도감 (30종)</button>
+      <button type="button" class="start-item" id="sm-dict">📚 키워드 사전 (.HLP)</button>
+      <button type="button" class="start-item" id="sm-course">🎓 〈게임인문학〉 강좌 안내</button>
+      <button type="button" class="start-item" id="sm-mute">🔊 사운드 켜기/끄기</button>
+      <a class="start-item" href="https://www.kmooc.kr" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">🔗 K-MOOC 바로가기</a>
+      <div class="start-sep"></div>
+      <button type="button" class="start-item" id="sm-reset">🗑️ 저장 데이터 초기화</button>
+    </div>
+  </div>
+
+  <!-- Post-Choice Result Modal -->
+  <div id="result-modal" class="modal-window">
+    <div class="modal-box bevel-out">
+      <div class="title-bar">
+        <div class="title-left"><span>💬</span><span id="res-win-title">경영 결과 보고</span></div>
+        <button type="button" class="win-ctrl-btn" id="btn-res-x">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="event-card bevel-in">
+          <h3 id="res-title" style="margin:0 0 6px 0;color:var(--navy);">결과</h3>
+          <p id="res-story" style="margin:0 0 8px 0;line-height:1.6;"></p>
+          <div id="res-deltas" class="delta-row"></div>
+        </div>
+        <div class="kmooc-card">
+          <strong id="res-fact-head">📚 〈게임인문학〉 강의 팩트체크</strong>
+          <div id="res-fact-body" style="margin-top:3px;"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="win-btn win-btn-primary" id="btn-res-next">다음 연도로 ▶ (Enter)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 30-Ending Encyclopedia Modal -->
+  <div id="dex-modal" class="modal-window">
+    <div class="modal-box wide bevel-out">
+      <div class="title-bar">
+        <div class="title-left"><span>📖</span><span>엔딩도감.TXT - 수집률 <span id="dex-head-cnt">0</span> / 30</span></div>
+        <button type="button" class="win-ctrl-btn" data-close="dex-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-strip">
+          <div>수집률: <strong id="dex-pct">0%</strong> (<span id="dex-cnt-2">0</span> / 30)</div>
+          <div class="filter-row" id="dex-filters">
+            <button type="button" class="win-btn filter-btn active" data-filter="ALL">전체</button>
+            <button type="button" class="win-btn filter-btn" data-filter="S+">S+</button>
+            <button type="button" class="win-btn filter-btn" data-filter="S">S</button>
+            <button type="button" class="win-btn filter-btn" data-filter="A">A</button>
+            <button type="button" class="win-btn filter-btn" data-filter="B">B</button>
+            <button type="button" class="win-btn filter-btn" data-filter="C">C</button>
+            <button type="button" class="win-btn filter-btn" data-filter="F">F</button>
+          </div>
+          <button type="button" class="win-btn" id="btn-toggle-all-hints">💡 스포일러 힌트 전체 보기</button>
+        </div>
+        <div id="dex-grid" class="dex-grid"></div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="win-btn" data-close="dex-modal">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyword Dictionary Modal (키워드사전.HLP) -->
+  <div id="dict-modal" class="modal-window">
+    <div class="modal-box wide bevel-out">
+      <div class="title-bar">
+        <div class="title-left"><span>📚</span><span>키워드사전.HLP - 〈게임인문학〉 핵심 개념 38선</span></div>
+        <button type="button" class="win-ctrl-btn" data-close="dict-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-strip">
+          <span>플레이 중 파란 밑줄 키워드를 눌러도 NOTEPAD.EXE로 바로 확인할 수 있습니다.</span>
+        </div>
+        <div id="dict-grid" class="dict-grid"></div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="win-btn" data-close="dict-modal">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- K-MOOC Course Info Modal (게임인문학.URL) -->
+  <div id="course-modal" class="modal-window">
+    <div class="modal-box wide bevel-out">
+      <div class="title-bar">
+        <div class="title-left"><span>🎓</span><span>게임인문학.URL - 중앙대학교 K-MOOC 〈게임인문학〉</span></div>
+        <button type="button" class="win-ctrl-btn" data-close="course-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="bevel-in" style="padding:10px;line-height:1.65;font-size:12.5px;">
+          <h3 style="margin:0 0 6px 0;color:var(--navy);">중앙대학교 K-MOOC 〈게임인문학〉 (심호남 교수, 교양대학)</h3>
+          <p style="margin:0 0 8px 0;">
+            이 게임의 12라운드, 돌발 이벤트, 30종 엔딩과 38개 키워드 사전은 중앙대학교 K-MOOC <b>〈게임인문학〉</b> 강좌의 핵심 주제를 직접 체험할 수 있도록 제작되었습니다.
+          </p>
+          <ul style="margin:0;padding-left:18px;">
+            <li><b>1~3주차:</b> 호모 루덴스·배틀넷, 일본의 와(和)·국화와 칼·무라하치부, 〈용과 같이〉의 시대 인식과 전함 야마토</li>
+            <li><b>4~6주차:</b> 포르투갈과 닌텐도(라이선스 제도·플레이스테이션), 스탠다드(차동궤·유척·포드 시스템·베타맥스·콜 오브 듀티 10년 조건), 만리장성과 중국 판호</li>
+            <li><b>7~10주차:</b> 카피라이트(비트매니아) vs 카피레프트(리눅스·볼보·라면·뢴트겐), 바츠혁명·오염된 피, 전수방위와 프로파간다</li>
+            <li><b>11~14주차:</b> 노스탤지어·므두셀라 증후군·P2W, 오락실(위닝 일레븐·펌프 잇 업·바다이야기 사태), 배틀로얄·어쌔신 크리드 유니티, 콘코드 vs 닌텐도 상품 철학, 디지털트윈</li>
+          </ul>
+          <div style="margin-top:10px;">
+            <a href="https://www.kmooc.kr" target="_blank" rel="noopener" class="win-btn win-btn-primary" style="text-decoration:none;">
+              📚 실제 역사가 궁금하다면? 〈게임인문학〉 보러가기 (kmooc.kr)
+            </a>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="win-btn" data-close="course-modal">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="modal-window">
+    <div class="modal-box bevel-out" style="max-width:400px;">
+      <div class="title-bar">
+        <div class="title-left"><span>⚠️</span><span>저장 데이터 초기화 확인</span></div>
+        <button type="button" class="win-ctrl-btn" data-close="reset-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="bevel-in" style="padding:10px;line-height:1.5;">
+          수집한 <b>30종 엔딩 도감</b>과 <b>전생의 기억</b>을 모두 초기화하시겠습니까?
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:6px;">
+          <button type="button" class="win-btn" data-close="reset-modal">취소</button>
+          <button type="button" class="win-btn win-btn-primary" id="btn-confirm-reset">초기화 실행</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Viewport Windows 95 BSOD (F-Rank Sudden Death) -->
+  <section id="bsod-screen" aria-live="assertive">
+    <div class="bsod-wrap">
+      <div class="bsod-box mono">
+        <div class="bsod-title">Windows 95</div>
+        <p id="bsod-code" style="margin:0 0 8px 0;">STOP: 0x0000F01</p>
+        <p style="margin:0 0 10px 0;">치명적인 경영 오류가 발생하여 회사가 즉시 폐업되었습니다.</p>
+        <div style="border:1px solid #aaa;padding:10px;margin:8px 0;background:rgba(0,0,0,0.28);">
+          <div>
+            엔딩: <strong id="bsod-id">#23 / 30</strong> &nbsp;
+            <span class="rank-stamp rank-F">F (즉시 폐업)</span>
+            <span id="bsod-new" class="new-pill hidden">NEW!</span>
+          </div>
+          <div id="bsod-title" style="font-size:18px;color:#ffff00;font-weight:bold;margin-top:5px;">폐업 엔딩</div>
+          <div id="bsod-cause" style="margin-top:5px;font-size:13px;">사망 원인</div>
+          <div id="bsod-kmooc" style="margin-top:7px;font-size:12px;color:#99ffff;">관련 〈게임인문학〉 강의</div>
+        </div>
+        <p id="bsod-stats" style="font-size:12px;color:#ddd;margin:6px 0;"></p>
+        <p style="margin:8px 0;font-size:12px;color:#ffff99;">👻 [★ 전생의 기억]이 해금되었습니다! 다음 회차에서 황금 선택지로 복수할 수 있습니다.</p>
+        <p style="margin:8px 0;">Press SPACE to reboot <span class="cursor-blink"></span></p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+          <button type="button" class="win-btn win-btn-primary" id="btn-bsod-reboot" style="padding:8px 14px;">🔄 즉시 재도전 (SPACE)</button>
+          <button type="button" class="win-btn" id="btn-bsod-dl" style="padding:8px 10px;">🖼️ 폐업진단서 PNG 저장</button>
+          <button type="button" class="win-btn" id="btn-bsod-dex" style="padding:8px 10px;">📖 도감 (<span id="bsod-dex-cnt">0</span>/30)</button>
+          <a href="https://www.kmooc.kr" target="_blank" rel="noopener" class="win-btn" style="padding:8px 10px;text-decoration:none;">📚 〈게임인문학〉 보러가기</a>
+        </div>
+      </div>
+
+      <div style="background:#000066;padding:6px;border:2px solid #aaa;text-align:center;">
+        <canvas id="bsod-canvas" width="800" height="1040" style="width:100%;height:auto;display:block;"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" role="status">알림</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. 8-Bit Web Audio Synth (Protected by try/catch)
+      ===================================================================== */
+      const Sound = (() => {
+        let ctx = null;
+        let muted = false;
+        function ensure() {
+          try {
+            if (!ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) ctx = new AC();
+            }
+            if (ctx && ctx.state === 'suspended') {
+              ctx.resume().catch(() => {});
+            }
+          } catch (e) {}
+        }
+        function tone(freq, dur, type, vol, delay) {
+          if (muted) return;
+          try {
+            ensure();
+            if (!ctx) return;
+            const t = ctx.currentTime + (delay || 0);
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = type || 'square';
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(vol || 0.05, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + dur);
+          } catch (e) {}
+        }
+        return {
+          click() { tone(760, 0.04, 'square', 0.04, 0); },
+          notepad() { tone(587, 0.05, 'triangle', 0.05, 0); tone(880, 0.08, 'triangle', 0.05, 0.05); },
+          startup() { [261, 329, 392, 523].forEach((f, i) => tone(f, 0.22, 'triangle', 0.06, i * 0.09)); },
+          good() { tone(523, 0.07, 'square', 0.05, 0); tone(659, 0.07, 'square', 0.05, 0.07); tone(784, 0.12, 'square', 0.05, 0.14); },
+          bad() { tone(210, 0.12, 'sawtooth', 0.06, 0); tone(145, 0.18, 'sawtooth', 0.06, 0.11); },
+          alarm() { tone(880, 0.08, 'square', 0.06, 0); tone(660, 0.08, 'square', 0.06, 0.09); },
+          bsod() {
+            if (muted) return;
+            try {
+              ensure();
+              if (!ctx) return;
+              const t = ctx.currentTime;
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(420, t);
+              osc.frequency.exponentialRampToValueAtTime(48, t + 0.55);
+              g.gain.setValueAtTime(0.1, t);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+              osc.connect(g);
+              g.connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.62);
+            } catch (e) {}
+          },
+          fanfare() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, i === 5 ? 0.35 : 0.09, 'square', 0.06, i * 0.09)); },
+          toggle() { muted = !muted; return muted; }
+        };
+      })();
+
+      /* =====================================================================
+         2. 18 Course Quiz Trivia Tips (Boot Screen & Round Transition Loader)
+      ===================================================================== */
+      const TRIVIA_TIPS = [
+        '기원전 2600년 수메르 왕족들이 즐긴 2인용 보드게임 〈우르의 왕실 게임〉은 룰이 알려진 현존 최고(最古)의 보드게임입니다.',
+        '고대 이집트인들이 즐긴 보드게임 〈세네트〉는 사후 세계로의 여정을 상징하기도 했습니다.',
+        '세계 최초의 게임은 맨하탄 프로젝트에 참여한 윌리엄 히긴보섬이 아날로그 컴퓨터로 만든 〈테니스 포 투〉입니다.',
+        '마크 안데르센이 놀이처럼 만든 첫 번째 웹브라우저 〈모자이크〉는 인터넷 대중화의 문을 열었습니다.',
+        '항해왕 엔히크와 인도 항로를 개척한 바스코 다 가마, 그리고 1555년 포르투갈이 정착한 마카오는 대항해시대 동서양 문화 융합의 상징입니다.',
+        '2차 세계대전 당시 미군은 압도적 물량과 표준화 시스템 덕분에 전장에 〈아이스크림〉까지 보급할 수 있었습니다.',
+        '루스 베네딕트의 《국화와 칼》은 일본 사회의 핵심 가치인 조화(和)와 각자의 정해진 위치 의식을 분석했습니다.',
+        '〈고스트 오브 쓰시마〉는 사무라이의 규범(和)을 지키려는 시무라 공과 각성한 개인 사카이 진의 대립을 그립니다.',
+        '〈리듬세상〉 같은 일본 게임은 플레이어가 정해진 규칙과 리듬에 순응할 때 높은 점수를 주는 문화적 특성을 보입니다.',
+        '2024년 출시된 〈프린세스 피치 Showtime!〉은 마리오와 루이지 없이 피치공주가 단독 주연으로 활약한 작품입니다.',
+        '〈용과 같이〉 시리즈에서 한국인은 진권파(조직폭력배)나 박미려(연예인)로 그려졌으나, 〈용과 같이 8〉에서는 선희가 파티원으로 합류하며 젊은 세대의 인식 변화를 보여줍니다.',
+        '중국의 1자녀 정책을 피해 호적 없이 태어난 아이들을 가리키는 〈헤이하이즈〉는 현대 사회의 그늘을 비추는 개념입니다.',
+        '미국·캐나다·영국·호주·뉴질랜드의 정보 동맹을 〈파이브 아이즈〉라 부르며, 〈레인보우 식스 시즈〉는 한국 707특수임무대대 화철경·남은혜 등 다국적 캐릭터로 서구 중심 FPS 문법을 넓혔습니다.',
+        '〈배틀필드 V〉의 〈최후의 티거〉는 독일군 지휘관 뮐러의 시선으로 악의 평범성을, 〈망각의 용사들〉은 세네갈 출신 데메 시세를 통해 프랑스군 내 인종차별을 조명했습니다.',
+        '〈블랙옵스2〉의 악역 라울 메넨데즈는 미군에게 가족을 잃은 비극으로 서구 패권주의 FPS에 균열을 냈습니다.',
+        '2018년 퀀틱 드림의 〈디트로이트 비컴 휴먼〉은 안드로이드 코너·카라·마커스를 통해 "진짜 인간성이란 무엇인가"를 묻습니다.',
+        '1985년 미국이 엔화 가치를 2배 올린 〈플라자 합의〉는 일본의 잃어버린 30년을 촉발한 결정적 사건이었습니다.',
+        '1983년 저질 게임 난립으로 북미 비디오게임 시장 전체가 붕괴한 사건을 〈아타리 쇼크〉라고 부릅니다.'
+      ];
+
+      function getRandomTip() {
+        return TRIVIA_TIPS[Math.floor(Math.random() * TRIVIA_TIPS.length)];
+      }
+
+      /* =====================================================================
+         3. NOTEPAD.EXE Clickable Keyword Dictionary (38 Course Terms)
+      ===================================================================== */
+      const KEYWORDS = {
+        '호모 루덴스': { week: '1주차 놀이의 인간', body: '육체노동에서 해방된 인간의 "놀이(유희)"에서 문화와 산업이 발달한다는 개념입니다. 게임은 인류 문명을 이끄는 핵심 놀이 문화입니다.' },
+        '배틀넷': { week: '1주차 스타크래프트와 산업화', body: '1998년 〈스타크래프트 브루드 워〉가 제공한 당대 최고의 멀티플레이 환경으로, 한국의 PC방과 초고속 인터넷 산업화를 이끌었습니다.' },
+        '와(和)': { week: '2주차 일본사회와 슈퍼마리오', body: '일본 사회의 핵심 가치인 "조화"를 뜻합니다. 각자의 정해진 위치를 지키며 집단의 질서를 유지하는 의식이 일본 게임에 깊이 투영되어 있습니다.' },
+        '무라하치부': { week: '2주차 일본사회와 슈퍼마리오', body: '일본 촌락 공동체가 규정을 위반한 사람을 장례·소방 활동을 제외한 8가지 사회적 행사에서 배제하던 집단 따돌림 관습입니다.' },
+        '전함 야마토': { week: '3주차 SEGA 용과 같이', body: '일본 군국주의를 상징하는 전함입니다. 〈용과 같이 6〉에서 이 전함의 프라모델을 만드는 장면이 등장해 한국 발매가 취소되었습니다.' },
+        '아타리 쇼크': { week: '4주차 비디오게임 붕괴', body: '1983년 저질 게임이 난립하면서 북미 비디오게임 시장 전체의 존립을 위협한 대붕괴 사건(Video game crash of 1983)입니다.' },
+        '플라자 합의': { week: '4주차 일본 경제와 게임', body: '1985년 미국의 요구로 엔화 가치를 2배 올린 합의로, 일본의 장기 침체(잃어버린 30년)를 유발했습니다.' },
+        '라이선스 제도': { week: '4주차 포르투갈과 닌텐도', body: '닌텐도 게임기로 소프트웨어를 출시하려는 회사는 반드시 닌텐도의 허가를 받아야 했던 품질 통제 및 독점 수익 제도입니다.' },
+        '플레이스테이션': { week: '4주차 소니와 닌텐도', body: '소니가 닌텐도와 합작 기기를 개발하던 도중 협상 결렬을 통보받은 뒤 절치부심하여 독자 개발한 전설의 게임기입니다.' },
+        '차동궤': { week: '5주차 스탠다드와 게임', body: '진시황 이후 나라별로 제각각이던 수레바퀴의 폭을 하나로 표준화한 정책으로, 고대 국가 표준화의 대표 사례입니다.' },
+        '유척': { week: '5주차 스탠다드와 게임', body: '조선시대 암행어사가 지방관의 도량형 부정축재를 감시하기 위해 지참했던 놋쇠 자로, 조선의 스탠다드를 상징합니다.' },
+        '포드 시스템': { week: '5주차 스탠다드와 게임', body: '대량 생산을 위해 자동차를 단일 품종·통일 부품 규격으로 표준화하여 양산 시스템을 확립한 산업 혁신입니다.' },
+        '베타맥스': { week: '5주차 스탠다드와 게임', body: '소니의 비디오테이프 녹화 방식으로 고화질이었으나 짧은 촬영 시간과 폐쇄적 전략으로 VHS와의 표준 전쟁에서 패배했습니다.' },
+        '콜 오브 듀티': { week: '5주차 빅테크 표준 전쟁', body: 'MS가 2022년 액티비전 블리자드를 약 82조 원에 인수할 때, 인수 허가를 위해 남은 10년간 소니 콘솔에서도 제공하기로 약속한 핵심 IP입니다.' },
+        '카피레프트': { week: '7주차 카피라이트와 카피레프트', body: '지식과 특허를 개방·공유하여 더 큰 산업 생태계와 공공의 이익을 창출하는 개념입니다.' },
+        '카피라이트': { week: '7주차 카피라이트와 카피레프트', body: '창작자의 독점적 저작권과 특허를 보호하는 권리입니다. 지나친 독점은 시장 파이를 위축시킬 수 있습니다.' },
+        '리눅스': { week: '7주차 카피레프트 사례', body: '소스코드를 무료로 공개해 전 세계 개발자가 함께 발전시킨 오픈소스 운영체제로, 카피레프트의 대표적 상징입니다.' },
+        '볼보': { week: '7주차 카피레프트 사례', body: '3점식 안전벨트 특허를 전 세계 자동차 제조사에 무료로 개방해 수많은 생명을 구한 카피레프트 사례입니다.' },
+        '라면': { week: '7주차 카피레프트 사례', body: '특허를 독점하지 않고 기술이 확산되면서 전 세계인의 대중 음식으로 자리 잡은 개방형 시장 확대 사례입니다.' },
+        '뢴트겐': { week: '7주차 카피레프트 사례', body: 'X선 발견에 대한 특허를 포기하고 인류 전체에 개방해 현대 의학의 비약적 발전을 이끈 카피레프트의 귀감입니다.' },
+        '비트매니아': { week: '7주차 카피라이트 사례', body: '코나미가 리듬게임 특허권을 강력하게 행사해 타사 게임에 소송을 제기한 대표적인 카피라이트(특허 독점) 사례입니다.' },
+        '판호': { week: '6주차 만리장성과 중국게임', body: '중국 정부가 자국 내 게임 서비스를 허가하는 고유 번호입니다. 내부 규제와 외부 판호 장벽은 현대판 만리장성 역할을 합니다.' },
+        '바츠혁명': { week: '9주차 인간은 선한가 악한가', body: '2004년 〈리니지2〉 바츠 서버에서 독재 혈맹에 맞서 일반 유저들이 자발적으로 연합해 4년간 싸워 승리한 가상사회 시민 혁명입니다.' },
+        '오염된 피 사건': { week: '9주차 인간은 선한가 악한가', body: '2005년 〈WOW〉에서 발생한 전염병 버그 사태로, 유저들의 이기심과 이타심이 극명하게 드러나 실제 역학 연구에도 활용되었습니다.' },
+        '노스탤지어': { week: '11주차 왜 레트로 게임인가', body: '1688년 스위스 용병들의 향수병을 묘사하며 탄생한 용어로, 지나간 시절에 대한 그리움을 뜻하며 레트로 게임 흥행의 원동력입니다.' },
+        '므두셀라 증후군': { week: '11주차 왜 레트로 게임인가', body: '나쁜 기억은 지우고 아름다웠던 추억만 미화해 회상하는 심리로, 게임사들의 리메이크·리마스터 전략의 핵심입니다.' },
+        '페이 투 윈(P2W)': { week: '11주차 3040과 과금 모델', body: '경쟁형 게임에서 이기기 위해 유료 결제를 해야 하는 시스템으로, 구매력이 높은 30~40대 남성들이 가장 많이 지갑을 여는 구조입니다.' },
+        '위닝 일레븐': { week: '12주차 시대와 게임', body: '20주년 추억 광고로 유명하며, 국내에 플레이스테이션 방(플스방) 산업을 일으킨 대표적 콘솔 축구 게임입니다.' },
+        '펌프 잇 업': { week: '12주차 시대와 게임', body: 'DDR에 이어 한국 오락실 산업의 기폭제가 된 체감형 리듬게임으로, 여성 게이머의 수를 기하급수적으로 늘렸습니다.' },
+        '바다이야기 사태': { week: '12주차 시대와 게임', body: '사행성 성인 오락실의 심각한 중독성과 도박성이 사회적 파장을 일으켜 정부의 대대적 제재와 게임물등급위원회 탄생을 부른 사건입니다.' },
+        '게임물등급위원회': { week: '12주차 시대와 게임', body: '바다이야기 사태 이후 사행성 게임 규제와 건전한 게임 심의를 위해 출범한 기관(현 게임물관리위원회)입니다.' },
+        '어쌔신 크리드 유니티': { week: '12주차 시대와 게임', body: '2019년 파리 노트르담 대성당 화재 당시, 게임 속에 정교하게 재현된 대성당을 사람들이 방문해 아쉬움을 달랜 디지털 문화유산 사례입니다.' },
+        '배틀로얄': { week: '12주차 시대와 게임', body: '〈배틀그라운드〉로 대표되며, 최후의 1인(1팀)이 남을 때까지 싸우는 방식으로 극한 경쟁에 내몰린 현대인의 모습을 반영합니다.' },
+        '트위치': { week: '1주차 게임과 뉴미디어', body: '게임을 통해 등장한 대표적 스트리밍 플랫폼으로, 한국의 비싼 망사용료 등의 이유로 한국 내 사업을 종료했습니다.' },
+        '콘코드': { week: '14주차 프로파간다와 실패', body: '소니 퍼스트파티가 8년간 4천억 원 이상을 투입했으나 지나친 PC주의로 유저의 외면을 받아 출시 2주 만에 서버를 종료한 게임사 최대 실패작입니다.' },
+        '닌텐도 상품 철학': { week: '14주차 닌텐도의 철학', body: '닌텐도는 게임을 작품이 아닌 "상품(완구)"이라 부르며 프로파간다와 무거운 주제를 배제하고, 검증된 기술을 기발하게 활용하는 것으로 유명합니다.' },
+        '디트로이트 비컴 휴먼': { week: '14주차 게임의 철학', body: '2018년 퀀틱 드림의 인터랙티브 게임으로, 수사 안드로이드 코너·가정부 카라·간병 도우미 마커스를 통해 진짜 인간성을 묻습니다.' },
+        '디지털트윈': { week: '14주차 게임의 미래', body: '현실 세계의 사물과 도시를 가상 공간에 똑같이 구현하는 기술로, 게임엔진은 이제 게임을 넘어 전 산업의 핵심 인프라로 확장되고 있습니다.' }
+      };
+
+      function linkifyKeywords(text) {
+        return text.replace(/\[\[([^\]]+)\]\]/g, (match, kw) => {
+          if (KEYWORDS[kw]) {
+            return `<span class="kw-link" data-kw="${kw}">${kw}</span>`;
+          }
+          return kw;
+        });
+      }
+
+      function openNotepad(kw) {
+        const info = KEYWORDS[kw];
+        if (!info) return;
+        Sound.notepad();
+        document.getElementById('np-title').textContent = `NOTEPAD.EXE - [${kw}]`;
+        document.getElementById('np-week').textContent = `🎓 중앙대 K-MOOC 〈게임인문학〉 · ${info.week}`;
+        document.getElementById('np-body').textContent = info.body;
+        document.getElementById('notepad-win').classList.add('open');
+      }
+
+      function closeNotepad() {
+        Sound.click();
+        document.getElementById('notepad-win').classList.remove('open');
+      }
+
+      /* =====================================================================
+         4. 30 Collectible Endings (S+ 3, S 4, A 5, B 5, C 5, F 8)
+      ===================================================================== */
+      const RANK_ORDER = { 'S+': 6, 'S': 5, 'A': 4, 'B': 3, 'C': 2, 'F': 1 };
+      const RANK_CLASS = { 'S+': 'rank-Splus', 'S': 'rank-S', 'A': 'rank-A', 'B': 'rank-B', 'C': 'rank-C', 'F': 'rank-F' };
+
+      const ENDINGS = [
+        // S+ (3 Hidden)
+        { id: 'sp01', num: '01', rank: 'S+', title: '스탠다드의 제왕', week: '5·14주차 스탠다드와 미래', desc: '부정한 꼼수 없이 4대 지표 모두 80 이상을 달성하며 전 세계 게임 산업의 절대 표준을 제패한 전설의 기업!', riddle: '극비: 부정한 흔적 없이 네 지표가 모두 80을 넘을 때...', hint: '비윤리적 플래그 없이 4대 지표 모두 80 이상으로 12라운드 완주', code: '0x00SPLUS01' },
+        { id: 'sp02', num: '02', rank: 'S+', title: '호모 루덴스의 계승자', week: '1·11·14주차 인문학과 놀이', desc: '유저 민심과 도덕성을 최고치로 끌어올리며 문화·레트로·인문학적 가치를 모두 지켜낸 위대한 스튜디오!', riddle: '극비: 민심과 신뢰가 하늘에 닿고 놀이의 본질을 지킬 때...', hint: '민심 85↑ & 신뢰 85↑ 달성 + 문화/레트로/인문학적 선택 완주', code: '0x00SPLUS02' },
+        { id: 'sp03', num: '03', rank: 'S+', title: '시공간을 거스른 예언자', week: '1~14주차 종합', desc: '전생의 블루스크린 실패를 거울삼아 모든 위기를 완벽히 역전시키며 전설로 등극한 회귀 CEO!', riddle: '극비: 한 번의 파국을 기억하고 역사를 바꾼 자...', hint: '전생의 기억(황금 선택지)을 1회 이상 사용 + 모든 지표 70 이상 완주', code: '0x00SPLUS03' },
+        // S (4)
+        { id: 's01', num: '04', rank: 'S', title: '글로벌 표준 패권사', week: '5·10주차 빅테크 표준 쟁탈전', desc: '차동궤와 포드 시스템의 계보를 잇는 글로벌 플랫폼·규격 표준을 장악하며 세계 시장을 호령합니다.', riddle: '규격과 표준을 지배한 글로벌 강자...', hint: '최종 표준·규격력 85 이상으로 12라운드 완주', code: '0x0000S004' },
+        { id: 's02', num: '05', rank: 'S', title: '닌텐도급 완구 명가', week: '4·14주차 닌텐도 상품 철학', desc: '프로파간다를 배제하고 검증된 기술과 순수한 재미에 집중해 전 세대가 믿고 사는 완구 명가가 되었습니다.', riddle: '작품이 아닌 최고의 상품(완구)을 만든 장인...', hint: 'R11 닌텐도 상품 철학 선택 + 신뢰 75 이상 완주', code: '0x0000S005' },
+        { id: 's03', num: '06', rank: 'S', title: '디지털트윈 미래 개척자', week: '14주차 게임엔진과 디지털트윈', desc: '자체 게임엔진이 건축·영화·스마트시티 디지털트윈의 핵심 인프라로 채택되며 글로벌 테크 거인으로 도약했습니다.', riddle: '게임엔진으로 현실 세계를 복제하는 개척자...', hint: 'R12 디지털트윈·게임엔진 표준 선택 + 표준 75 이상 완주', code: '0x0000S006' },
+        { id: 's04', num: '07', rank: 'S', title: '오픈소스 생태계 수호자', week: '7주차 카피레프트', desc: '리눅스와 볼보처럼 기술을 개방해 장르 전체의 파이를 10배로 키운 카피레프트의 선지자로 남았습니다.', riddle: '공유와 개방으로 시장의 파이를 키운 현자...', hint: 'R4 카피레프트 개방 선택 + 민심 75 이상 완주', code: '0x0000S007' },
+        // A (5)
+        { id: 'a01', num: '08', rank: 'A', title: '대한민국 대표 게임 명가', week: '1·12주차 한국 게임사', desc: '1995년 반지하에서 시작해 30년 무적자 신화를 일궈내며 대한민국을 대표하는 간판 게임사로 성장했습니다.', riddle: '30년의 풍파를 흔들림 없이 이겨낸 명가...', hint: '모든 지표 60 이상으로 12라운드 안정 완주', code: '0x0000A008' },
+        { id: 'a02', num: '09', rank: 'A', title: '레트로 감성 장인', week: '11주차 노스탤지어·므두셀라', desc: '〈슈퍼마리오 오딧세이〉처럼 3D와 2D 도트 추억을 완벽히 결합해 전 세대의 향수를 사로잡았습니다.', riddle: '추억과 현세대를 잇는 감성의 장인...', hint: 'R9 레트로·문화유산 선택 + 민심 65 이상 완주', code: '0x0000A009' },
+        { id: 'a03', num: '10', rank: 'A', title: 'e스포츠·커뮤니티 제국', week: '1·9주차 배틀넷과 바츠혁명', desc: '배틀넷 시대부터 유저 커뮤니티의 자정작용을 존중하며 세계 최고의 e스포츠 제국을 건설했습니다.', riddle: '유저와 함께 숨 쉬는 커뮤니티의 제왕...', hint: '최종 유저 민심 75 이상으로 완주', code: '0x0000A010' },
+        { id: 'a04', num: '11', rank: 'A', title: '글로벌 서브컬처 강자', week: '12·14주차 서브컬처와 멀티플랫폼', desc: '대형 게임사로서 서브컬처와 글로벌 멀티플랫폼 시장을 선도하며 열광적인 팬덤을 구축했습니다.', riddle: '세계 팬덤을 사로잡은 서브컬처의 강자...', hint: 'R12 글로벌 서브컬처·멀티플랫폼 선택 + 자금 65 이상 완주', code: '0x0000A011' },
+        { id: 'a05', num: '12', rank: 'A', title: '윤리경영 모범 기업', week: '4·9주차 신뢰와 도덕성', desc: '유혹적인 꼼수를 모두 뿌리치고 투명하고 정직한 운영으로 업계에서 가장 존경받는 기업이 되었습니다.', riddle: '정공법과 신뢰로 인정받은 모범 기업...', hint: '최종 신뢰·도덕성 75 이상으로 완주', code: '0x0000A012' },
+        // B (5)
+        { id: 'b01', num: '13', rank: 'B', title: '견실한 중견 개발사', week: '14주차 게임 산업의 생태계', desc: '초대형 히트작은 없었지만 꾸준한 작품 활동과 안정적인 재무로 30년을 버텨낸 알짜 중견 기업입니다.', riddle: '화려하진 않아도 단단하게 버텨낸 중견...', hint: '평균 지표 50~65 수준으로 12라운드 완주', code: '0x0000B013' },
+        { id: 'b02', num: '14', rank: 'B', title: '틈새시장 인디 스튜디오', week: '1·12주차 개성 있는 게임', desc: '거대 자본 경쟁에서 한 발 물러나 소규모 정예 팀으로 독창적인 인디 명작을 만드는 스튜디오가 되었습니다.', riddle: '작지만 단단한 개성을 지킨 인디의 길...', hint: '자금 50 미만이지만 민심 55 이상으로 완주', code: '0x0000B014' },
+        { id: 'b03', num: '15', rank: 'B', title: 'IP 리메이크 전문사', week: '11주차 리메이크·리마스터', desc: '신작 개발 대신 과거 명작 IP를 최신 기기로 꾸준히 복원하며 3040 세대의 안정적 지지를 얻고 있습니다.', riddle: '과거의 명작을 되살리는 복원 전문가...', hint: 'R9 레트로 선택 후 평균 지표 50대 완주', code: '0x0000B015' },
+        { id: 'b04', num: '16', rank: 'B', title: 'B2B 엔진·솔루션 전환', week: '14주차 게임엔진의 효용', desc: '직접 게임을 출시하기보다 기업용 시뮬레이션과 그래픽 솔루션을 납품하는 기술 전문사로 전환했습니다.', riddle: '게임보다 엔진 기술로 살아남은 회사...', hint: '표준 60 이상이지만 민심 50 미만으로 완주', code: '0x0000B016' },
+        { id: 'b05', num: '17', rank: 'B', title: '대기업 M&A 성공 엑시트', week: '5·10주차 게임사 인수합병', desc: '글로벌 빅테크 기업에 높은 몸값으로 인수되며 화려하게 엑시트(Exit)에 성공했습니다.', riddle: '거대 자본에 합류하며 성공적으로 퇴장...', hint: '자금 70 이상으로 12라운드 완주', code: '0x0000B017' },
+        // C (5)
+        { id: 'c01', num: '18', rank: 'C', title: '영혼 없는 과금 공장', week: '11주차 페이 투 윈(P2W)', desc: '30~40대 과금 유저의 지갑만 노리는 P2W 게임으로 매출은 올렸지만, 게이머들의 존경은 완전히 잃었습니다.', riddle: '돈은 벌었지만 영혼을 잃어버린 공장...', hint: 'R7 P2W 과금 선택 + 민심 40 미만으로 완주', code: '0x0000C018' },
+        { id: 'c02', num: '19', rank: 'C', title: '추억팔이 원히트 원더', week: '11주차 므두셀라 증후군', desc: '1990년대 첫 히트작 하나만 30년째 우려먹으며 겨우 회사 간판만 유지하고 있습니다.', riddle: '오직 옛 영광 하나만으로 버티는 회사...', hint: '표준 35 미만으로 12라운드 완주', code: '0x0000C019' },
+        { id: 'c03', num: '20', rank: 'C', title: '외주 하청 표류기', week: '5주차 플랫폼 종속', desc: '자체 IP와 표준을 지키지 못해 대형 게임사의 그래픽·QA 외주 하청을 전전하게 되었습니다.', riddle: '주도권을 잃고 하청으로 살아남은 결말...', hint: '자금 40 미만 & 표준 45 미만으로 완주', code: '0x0000C020' },
+        { id: 'c04', num: '21', rank: 'C', title: '플랫폼 종속 소작농', week: '6·10주차 플랫폼과 규제', desc: '거대 플랫폼과 외부 규제에 휘둘리며 수수료만 내다 간신히 적자만 면하는 신세가 되었습니다.', riddle: '거대 플랫폼의 그늘 아래 갇힌 개발사...', hint: '신뢰 40 미만으로 12라운드 완주', code: '0x0000C021' },
+        { id: 'c05', num: '22', rank: 'C', title: '겨우 버틴 좀비 기업', week: '14주차 게임 산업 생존기', desc: '모든 지표가 간당간당한 상태로 2026년까지 버텨냈지만, 내일을 기약하기 어려운 좀비 기업이 되었습니다.', riddle: '망하지는 않았지만 살아 있지도 않은...', hint: '평균 지표 45 미만으로 간신히 12라운드 완주', code: '0x0000C022' },
+        // F (8 BSOD Sudden Death)
+        { id: 'f01', num: '23', rank: 'F', title: '자금 고갈 부도', week: '1·4주차 창업 생존기', desc: '자금력이 0이 되어 서버 전기세와 직원 월급을 주지 못하고 즉시 부도 처리되었습니다!', riddle: '통장 잔고가 0원이 되어 전원이 꺼졌다...', hint: '자금력 0 도달 시 즉사', code: 'STOP: 0x0000F01 (CAPITAL_ZERO)' },
+        { id: 'f02', num: '24', rank: 'F', title: '유저 민심 폭발·트럭 시위 폐업', week: '9·12주차 유저 커뮤니티', desc: '유저 민심이 0으로 추락하며 본사 앞 트럭 시위와 전 국민 불매운동으로 회사가 마비되었습니다!', riddle: '분노한 유저들이 회사의 전원을 뽑았다...', hint: '유저 민심 0 도달 시 즉사', code: 'STOP: 0x0000F02 (SENTIMENT_ZERO)' },
+        { id: 'f03', num: '25', rank: 'F', title: '규격 도태·베타맥스화 퇴출', week: '5주차 스탠다드와 게임', desc: '표준·규격력이 0이 되어 시장 표준 전쟁에서 완전히 도태되며 베타맥스처럼 퇴출되었습니다!', riddle: '표준 전쟁에서 밀려 역사 속으로...', hint: '표준·규격력 0 도달 시 즉사', code: 'STOP: 0x0000F03 (BETAMAX_EXIT)' },
+        { id: 'f04', num: '26', rank: 'F', title: '신뢰 파산·도덕적 붕괴', week: '4주차 닌텐도의 교훈', desc: '옳지 못한 방법으로 쌓은 부는 결국 무너졌습니다! 신뢰·도덕성이 0이 되어 회사 문이 닫혔습니다.', riddle: '신뢰를 잃은 성은 모래처럼 무너진다...', hint: '신뢰·도덕성 0 도달 시 즉사', code: 'STOP: 0x0000F04 (ETHICS_ZERO)' },
+        { id: 'f05', num: '27', rank: 'F', title: '바다이야기 철퇴! 게임물등급위원회 출범', week: '12주차 바다이야기 사태', desc: '사행성 성인 오락실 투자가 사회적 파장을 일으키며 신설된 게임물등급위원회의 철퇴를 맞고 강제 폐업했습니다!', riddle: '사행성 오락실의 유혹이 부른 철퇴...', hint: 'R3 사행성 오락실 투자 선택 후 R5 바다이야기 심판에서 방어 실패 시 즉사', code: 'STOP: 0x0000F05 (BADA_STORY_BAN)' },
+        { id: 'f06', num: '28', rank: 'F', title: '전함 야마토 쇼크! 역사 검수 실패 발매 취소', week: '3주차 SEGA 용과 같이', desc: '상대국의 역사적 금기를 건드린 검수 실패로 〈용과 같이 6〉처럼 현지 발매가 전격 취소되며 파산했습니다!', riddle: '역사 검수 없는 무리한 진출의 최후...', hint: 'R6 일본·글로벌 진출 시 역사 검수 생략 선택으로 즉사', code: 'STOP: 0x0000F06 (YAMATO_CANCEL)' },
+        { id: 'f07', num: '29', rank: 'F', title: '카피라이트 특허 소송 패소 파산', week: '7주차 카피라이트와 비트매니아', desc: '무단 복제와 특허 침해 소송에서 완패하며 천문학적인 배상금 폭탄을 맞고 즉시 파산했습니다!', riddle: '특허 소송 폭탄을 맞고 즉사...', hint: 'R4 불법 클론 제작 강행 시 신뢰 부족으로 즉사', code: 'STOP: 0x0000F07 (COPYRIGHT_SUIT)' },
+        { id: 'f08', num: '30', rank: 'F', title: '4천억 증발! 2주 만에 서버 종료 (콘코드 엔딩)', week: '14주차 콘코드 사태', desc: '8년간 4천억 원을 투입한 대형 신작이 지나친 PC주의와 프로파간다로 외면받아 출시 2주 만에 서버를 종료했습니다!', riddle: '4천억과 8년이 단 2주 만에 증발했다...', hint: 'R11에서 4천억 신작에 극단적 PC주의·프로파간다 전면 배치 선택 시 즉사', code: 'STOP: 0x0000F08 (CONCORD_2WEEKS)' }
+      ];
+
+      function getEndingById(id) {
+        return ENDINGS.find(e => e.id === id) || ENDINGS[12];
+      }
+
+      /* =====================================================================
+         5. 12-Round Chronological Scenario (1995 ~ 2026)
+      ===================================================================== */
+      const ROUNDS = [
+        {
+          id: 'R1', year: 1995, week: '1·4·5주차 스탠다드의 서막',
+          title: '호모 루덴스와 게임기 전쟁',
+          desc: '인류는 놀이하는 존재 [[호모 루덴스]]! 1995년, [[닌텐도]]의 [[라이선스 제도]]와 협상 결렬 끝에 탄생한 소니의 [[플레이스테이션]]이 시장을 흔들고 있습니다. [[차동궤]]·[[유척]]·[[포드 시스템]]으로 이어진 표준화의 역사와 [[베타맥스]]의 교훈을 떠올리며 첫 플랫폼 전략을 세우세요.',
+          reincChoice: {
+            text: '[★ 전생의 기억] "CD-ROM이 차세대 표준이다!" 플레이스테이션 진영에 조기 합류해 표준 선점!',
+            tags: [['전생 보너스', 'tag-reinc']],
+            fx: { funds: 12, comm: 12, std: 16, ethics: 6 },
+            story: '전생의 기억으로 CD-ROM 표준의 승리를 정확히 예측했습니다! 첫 작품부터 대흥행을 기록합니다.',
+            fact: '4·5주차 〈게임인문학〉: 소니는 베타맥스 패배의 교훈을 딛고 플레이스테이션으로 차세대 게임 표준을 장악했습니다.',
+            news: '플레이스테이션 진영 조기 합류 대성공! 업계 "미래를 내다본 선구안"'
+          },
+          choices: [
+            {
+              text: 'CD-ROM 대용량 표준을 채택한 플레이스테이션 진영에 합류한다',
+              tags: [['표준↑↑', 'tag-std']],
+              fx: { funds: -6, comm: 10, std: 14, ethics: 4 },
+              story: '초기 개발 키트 비용은 들었지만, CD-ROM 시대의 흐름을 정확히 타며 기술 표준을 확보했습니다.',
+              fact: '5주차 〈게임인문학〉: 진시황의 차동궤, 조선의 유척, 포드 시스템처럼 산업에서는 표준을 잡은 진영이 승리합니다.',
+              news: '차세대 CD-ROM 플랫폼 합류 선언! 서드파티 개발사들 주목'
+            },
+            {
+              text: '검증된 닌텐도 카트리지와 라이선스 제도를 충실히 따른다',
+              tags: [['신뢰·안정', 'tag-std']],
+              fx: { funds: 8, comm: 6, std: 4, ethics: 8 },
+              story: '까다로운 품질 검수를 통과하며 탄탄한 신뢰와 안정적인 초기 수익을 확보했습니다.',
+              fact: '4주차 〈게임인문학〉: 닌텐도의 라이선스 제도는 저질 게임 난립(아타리 쇼크)을 막고 품질을 보증하는 역할을 했습니다.',
+              news: '닌텐도 공식 라이선스 획득! "믿고 사는 품질 보증 게임사"'
+            },
+            {
+              text: '우리만의 독자 규격 게임기를 만들어 독점 시장을 노린다',
+              tags: [['고위험 표준 도박', 'tag-risk']],
+              fx: { funds: -16, comm: -4, std: -12, ethics: 0 },
+              story: '기술은 나쁘지 않았지만 호환되는 게임이 없어 베타맥스처럼 시장에서 외면받기 시작합니다.',
+              fact: '5주차 〈게임인문학〉: 소니의 베타맥스처럼 폐쇄적 독자 규격은 생태계 경쟁에서 밀리기 쉽습니다.',
+              news: '독자 규격 게임기 출시... 업계 "제2의 베타맥스 될라" 우려'
+            },
+            {
+              text: '당장 현금이 급하다! 용산 전자상가에 저렴한 PC 패키지부터 빠르게 낸다',
+              tags: [['자금↑', 'tag-std']],
+              fx: { funds: 14, comm: 2, std: -4, ethics: -2 },
+              story: '반지하 월세 걱정은 덜었지만, 글로벌 콘솔 표준 경쟁에서는 한 발 물러서게 되었습니다.',
+              fact: '1주차 〈게임인문학〉: 1990년대 중반은 콘솔과 PC 게임 시장이 본격적으로 분화하던 시기였습니다.',
+              news: '용산 전자상가 패키지 완판! 반지하 탈출의 첫발'
+            }
+          ]
+        },
+        {
+          id: 'R2', year: 1998, week: '1주차 스타크래프트와 산업화',
+          title: '스타크래프트와 배틀넷 혁명',
+          desc: '1998년 말 출시된 〈스타크래프트 브루드 워〉가 [[배틀넷]]이라는 당대 최고의 멀티플레이 환경을 열었습니다! 전국에 PC방과 초고속 인터넷이 폭발적으로 깔리는 지금, 어떤 전략을 택할까요?',
+          choices: [
+            {
+              text: 'PC방·초고속 인터넷 인프라에 맞춘 온라인 멀티플레이 게임을 개발한다',
+              tags: [['표준·민심↑↑', 'tag-std']],
+              fx: { funds: -8, comm: 14, std: 12, ethics: 4 },
+              story: '전국 PC방 사장님들의 호응과 함께 온라인 멀티플레이 붐의 주역으로 떠올랐습니다!',
+              fact: '1주차 〈게임인문학〉: 스타크래프트와 배틀넷은 한국의 PC 보급, 초고속 인터넷, 게임방송 산업을 폭발적으로 성장시켰습니다.',
+              news: 'PC방 전용 멀티플레이 대흥행! 초고속 인터넷 가입자 급증!'
+            },
+            {
+              text: '싱글플레이 패키지 게임의 완성도에만 집중한다',
+              tags: [['신뢰↑ 표준↓', 'tag-std']],
+              fx: { funds: 4, comm: 6, std: -6, ethics: 8 },
+              story: '탄탄한 작품성으로 호평받았지만, 온라인 시대로 넘어가는 시장 흐름에서는 조금 뒤처졌습니다.',
+              fact: '1주차 〈게임인문학〉: 놀이의 발달은 네트워크와 인터넷 산업 구조 자체를 바꾸어 놓았습니다.',
+              news: '정통 싱글플레이 명작 출시... 그러나 PC방 대세론 거세'
+            },
+            {
+              text: 'PC방 가맹점 과금 모델을 공격적으로 도입해 현금을 확보한다',
+              tags: [['자금↑↑ 민심↓', 'tag-risk']],
+              fx: { funds: 16, comm: -8, std: 6, ethics: -4 },
+              story: '단기 매출은 크게 늘었지만 PC방 업주들과 유저들 사이에서 과금 부담 불만이 나옵니다.',
+              fact: '1주차 〈게임인문학〉: PC방은 한국 온라인 게임 산업의 핵심 유통망이자 테스트베드였습니다.',
+              news: 'PC방 정량제 요금 인상 논란... 업주 협회 반발'
+            },
+            {
+              text: '아마추어 게임 대회를 후원해 e스포츠 커뮤니티를 키운다',
+              tags: [['민심↑↑', 'tag-std']],
+              fx: { funds: -10, comm: 16, std: 6, ethics: 8 },
+              story: '게임방송 중계와 함께 열광적인 팬덤이 형성되며 브랜드 인지도가 수직 상승했습니다!',
+              fact: '1주차 〈게임인문학〉: 게임은 플레이를 넘어 보는 스포츠(e스포츠)와 뉴미디어로 확장되었습니다.',
+              news: '전국 아마추어 게임 대회 성황! 게임 전문 방송국 개국 논의'
+            }
+          ]
+        },
+        {
+          id: 'R3', year: 2001, week: '12주차 오락실·플스방 붐',
+          title: '오락실의 황혼과 플스방·체감형 붐',
+          desc: '국내에 플스방 산업을 일으킨 〈[[위닝 일레븐]]〉과 여성 게이머를 기하급수적으로 늘린 체감형 리듬게임 〈[[펌프 잇 업]]〉이 오락실의 새 전성기를 열었습니다. 이때 한 브로커가 은밀히 "사행성 성인 오락실 기기" 비밀 투자를 제안합니다.',
+          choices: [
+            {
+              text: '체감형 리듬·스포츠 게임에 투자해 대중과 여성 게이머를 사로잡는다',
+              tags: [['민심·신뢰↑', 'tag-std']],
+              fx: { funds: 6, comm: 14, std: 6, ethics: 8 },
+              story: '남녀노소 함께 즐기는 건전한 오락 문화로 큰 사랑을 받으며 탄탄한 팬층을 얻었습니다!',
+              fact: '12주차 〈게임인문학〉: 펌프 잇 업은 한국 오락실 산업의 기폭제가 되었고, 위닝 일레븐은 플스방 문화를 이끌었습니다.',
+              news: '체감형 리듬·스포츠 게임 대히트! 여성 게이머 비중 역대 최고'
+            },
+            {
+              text: '플스방 전용 콘솔 타이틀 유통 및 로컬라이징에 집중한다',
+              tags: [['자금·표준↑', 'tag-std']],
+              fx: { funds: 10, comm: 6, std: 8, ethics: 4 },
+              story: '전국 플스방에 안정적으로 타이틀을 공급하며 알짜 수익을 거두었습니다.',
+              fact: '12주차 〈게임인문학〉: 콘솔 게임방 문화는 한국 게이머들이 다양한 글로벌 타이틀을 접하는 창구가 되었습니다.',
+              news: '전국 플스방 보급 확대! 콘솔 게임 유통 매출 급증'
+            },
+            {
+              text: '🚨 [비밀 투자] 고수익 "사행성 성인 오락실 기기"에 몰래 투자한다',
+              tags: [['자금+30 · 신뢰-20 · 복선 위험', 'tag-risk']],
+              fx: { funds: 30, comm: -6, std: -4, ethics: -20 },
+              flag: 'badaStory',
+              story: '엄청난 현금이 단숨에 쏟아져 들어왔습니다! 하지만 사회 곳곳에서 도박 중독 우려가 커지기 시작합니다...',
+              fact: '4·12주차 〈게임인문학〉: 옳지 못한 방법으로 쌓아 올린 부는 결국 거대한 사회적 심판으로 돌아옵니다.',
+              news: '전국 성인 오락실 우후죽순 급증... 시민단체 "사행성 도박장" 경고'
+            },
+            {
+              text: '오프라인 오락실을 접고 온라인 RPG 차기작 개발에 집중한다',
+              tags: [['표준↑ 자금↓', 'tag-std']],
+              fx: { funds: -8, comm: 6, std: 12, ethics: 4 },
+              story: '당장 수익은 줄었지만 다가올 MMORPG 전성기를 대비한 탄탄한 기술력을 쌓았습니다.',
+              fact: '12주차 〈게임인문학〉: 시대의 변화에 따라 오프라인 오락실은 점차 온라인·가정용 플랫폼으로 무게중심을 옮겼습니다.',
+              news: '차세대 온라인 RPG 프로젝트 시동! 개발 인력 대규모 채용'
+            }
+          ]
+        },
+        {
+          id: 'R4', year: 2004, week: '7주차 카피라이트 vs 카피레프트',
+          title: '카피라이트 vs 카피레프트의 기로',
+          desc: '우리 회사의 대표작이 대박이 나자 아류작과 2차 창작이 쏟아집니다! [[리눅스]]·[[볼보]]·[[라면]]·[[뢴트겐]]처럼 기술을 개방하는 [[카피레프트]]로 시장 파이를 키울까요, 코나미 〈[[비트매니아]]〉처럼 특허 독점 [[카피라이트]] 소송에 나설까요?',
+          choices: [
+            {
+              text: '〈스트리트파이터2〉처럼 아류작과 모드를 허용해 시장 파이를 키운다 (카피레프트)',
+              tags: [['민심↑↑ S루트', 'tag-std']],
+              fx: { funds: -4, comm: 18, std: 12, ethics: 10 },
+              flag: 'copyleftWin',
+              story: '수많은 팬 모드와 아류작이 쏟아지며 장르 자체가 폭발적으로 성장했고, 원조인 우리 회사의 위상이 하늘을 찌릅니다!',
+              fact: '7주차 〈게임인문학〉: 리눅스·볼보·라면·뢴트겐처럼 특허를 열어 생태계를 키우는 카피레프트는 더 큰 번영을 가져옵니다.',
+              news: '카피레프트 개방 선언! "원조의 품격" 게이머들 열광적 지지'
+            },
+            {
+              text: '코나미 〈비트매니아〉처럼 특허 소송으로 경쟁사를 철저히 차단한다 (카피라이트)',
+              tags: [['자금↑ 민심↓', 'tag-risk']],
+              fx: { funds: 14, comm: -12, std: 6, ethics: -6 },
+              story: '합의금과 독점 수익은 챙겼지만, 경쟁과 혁신이 사라지며 커뮤니티 민심이 차갑게 식었습니다.',
+              fact: '7주차 〈게임인문학〉: 지나친 특허 독점과 소송전은 단기 이익을 주지만 장르 전체의 생태계를 위축시킬 수 있습니다.',
+              news: '전면 특허 소송전 돌입! 중소 개발사·유저 커뮤니티 거센 반발'
+            },
+            {
+              text: '핵심 엔진만 특허 등록하고 합리적 로열티 제휴를 맺는다',
+              tags: [['균형 전략', 'tag-std']],
+              fx: { funds: 8, comm: 6, std: 8, ethics: 4 },
+              story: '안정적인 로열티 수익과 적당한 생태계 확장을 모두 챙기는 현명한 타협을 이뤄냈습니다.',
+              fact: '7주차 〈게임인문학〉: 현대 게임 산업은 저작권 보호와 개방적 생태계 사이의 균형을 추구합니다.',
+              news: '합리적 로열티 제휴 모델 발표, 상생 협약 체결'
+            },
+            {
+              text: '🚨 경쟁사 인기 게임의 소스코드를 몰래 베껴 불법 클론을 출시한다',
+              tags: [['초고위험 (특허 소송 즉사 가능)', 'tag-risk']],
+              fx: { funds: 18, comm: -14, std: -10, ethics: -22 },
+              instantCheck: (s) => s.ethics <= 35 ? 'f07' : null,
+              story: '아슬아슬하게 소송은 피했지만, 업계 전체에서 "표절 기업"이라는 오명을 쓰게 되었습니다.',
+              fact: '7주차 〈게임인문학〉: 불법복제와 무단 표절은 게임 산업의 신뢰 기반을 송두리째 무너뜨립니다.',
+              news: '불법 클론 제작 의혹 확산! 대형 게임사 특허 소송 검토 중'
+            }
+          ]
+        },
+        {
+          id: 'R5', year: 2006, week: '9주차 인간 본성 & 바다이야기',
+          branchIf: 'badaStory',
+          branchData: {
+            week: '12주차 복선 발동! 바다이야기 사태',
+            title: '🚨 [복선 발동] 바다이야기 사태 폭발 & 게임물등급위원회 출범!',
+            desc: '2001년에 비밀 투자했던 사행성 성인 오락실이 [[바다이야기 사태]]로 전국적 사회적 파장을 일으켰습니다! 정부가 대대적 제재에 나서며 [[게임물등급위원회]]가 전격 출범했고, 검찰이 우리 회사를 정조준합니다!',
+            reincChoice: {
+              text: '[★ 전생의 기억] "사행성 수익 전액 사회 환원!" 선제적 자진 신고로 파산 위기 돌파!',
+              tags: [['전생 보너스', 'tag-reinc']],
+              fx: { funds: -16, comm: 8, std: 4, ethics: 20 },
+              story: '전생의 기억 덕분에 압수수색 직전 모든 수익을 사회에 환원하고 자진 신고해 기적처럼 살아남았습니다!',
+              fact: '4·12주차 〈게임인문학〉: 바다이야기 사태는 게임물등급위원회 탄생을 불렀으며, 옳지 못한 부의 위험성을 각인시켰습니다.',
+              news: '사행성 투자 전액 환원 및 대국민 사과! 가까스로 폐업 면해'
+            },
+            choices: [
+              {
+                text: '모든 투자금을 포기하고 대국민 사과와 함께 건전 게임사로 쇄신한다',
+                tags: [['신뢰 50↑ 생존 / 미만 즉사', 'tag-risk']],
+                fx: { funds: -24, comm: 4, std: 0, ethics: 12 },
+                instantCheck: (s) => s.ethics < 50 ? 'f05' : null,
+                story: '막대한 손실을 입었지만 평소 쌓아둔 신뢰 덕분에 간신히 강제 폐업만은 면했습니다.',
+                fact: '12주차 〈게임인문학〉: 바다이야기 사태로 한국 게임 산업은 강력한 심의 규제 시대를 맞이하게 됩니다.',
+                news: '바다이야기 파문 속 뼈아픈 쇄신 선언... 가까스로 생존'
+              },
+              {
+                text: '사행성 기기 수익을 숨기고 로비로 버텨본다',
+                tags: [['즉시 BSOD 위험', 'tag-risk']],
+                instantDeath: 'f05',
+                story: '은폐 시도가 즉각 적발되어 게임물등급위원회의 철퇴를 맞고 강제 폐업되었습니다!',
+                fact: '4·12주차 〈게임인문학〉: 옳지 못한 방법으로 쌓아 올린 부는 결국 한순간에 무너집니다.',
+                news: '[속보] 사행성 게임 은폐 적발! 강제 폐업 및 대표 구속'
+              }
+            ]
+          },
+          title: '온라인 사회의 인간 본성: 바츠혁명과 오염된 피',
+          desc: '우리 MMORPG 서버에서 독재 혈맹에 맞선 〈리니지2〉 [[바츠혁명]] 같은 유저 봉기와, 〈WOW〉 [[오염된 피 사건]] 같은 전염병 버그가 동시에 터졌습니다! 인간은 선할까요, 악할까요?',
+          choices: [
+            {
+              text: '유저들의 자정작용과 선한 연대를 믿고 지켜본다 (성선설)',
+              tags: [['민심·신뢰↑↑ S+루트', 'tag-std']],
+              fx: { funds: 2, comm: 18, std: 6, ethics: 16 },
+              flag: 'humanismPath',
+              story: '유저들이 자발적으로 치료단을 조직하고 독재 혈맹을 몰아내며 가상 세계 역사상 가장 위대한 혁명이 탄생했습니다!',
+              fact: '9주차 〈게임인문학〉: 바츠혁명과 오염된 피 사건은 가상 공간에서도 인간의 선의와 연대가 작동함을 보여줍니다.',
+              news: '[감동] 유저들 스스로 전염병 극복 & 혁명 성공! 언론 대서특필'
+            },
+            {
+              text: '즉시 서버를 강제 롤백하고 문제 유저를 영구 정지한다 (성악설)',
+              tags: [['안정 통제', 'tag-std']],
+              fx: { funds: 6, comm: -6, std: 8, ethics: 2 },
+              story: '혼란은 빠르게 진정되었지만 "운영진이 유저의 자유를 과도하게 통제한다"는 아쉬움이 남았습니다.',
+              fact: '9주차 〈게임인문학〉: 규범과 통제를 중시하는 관점은 질서를 유지하지만 자발적 서사를 줄일 수 있습니다.',
+              news: '서버 강제 롤백 단행, 혼란 수습됐으나 자유도 논란'
+            },
+            {
+              text: '전염병 버그를 방치해 노이즈 마케팅으로 접속자를 끌어모은다',
+              tags: [['자금↑ 신뢰↓↓', 'tag-risk']],
+              fx: { funds: 14, comm: -10, std: -4, ethics: -14 },
+              story: '화제성은 얻었지만 "유저 고통을 방치하는 악덕 운영사"라는 비판을 받았습니다.',
+              fact: '9주차 〈게임인문학〉: 오염된 피 사태는 실제 전염병 학자들이 연구할 정도로 강렬한 사회적 파장을 낳았습니다.',
+              news: '전염병 버그 방치 논란! 유저들 "운영진 일 안 하냐" 아우성'
+            },
+            {
+              text: '긴급 패치 후 전염병 극복 기념 무료 감사 이벤트를 연다',
+              tags: [['자금↓ 민심·신뢰↑', 'tag-std']],
+              fx: { funds: -8, comm: 12, std: 4, ethics: 10 },
+              story: '신속한 대처와 진정성 있는 보상에 유저들이 박수를 보냈습니다.',
+              fact: '9주차 〈게임인문학〉: 온라인 게임은 단순한 프로그램이 아니라 사람들이 살아가는 작은 사회입니다.',
+              news: '신속 패치 & 감사 이벤트에 유저들 "갓운영" 찬사'
+            }
+          ]
+        },
+        {
+          id: 'R6', year: 2009, week: '2·3주차 일본 문화와 역사 검수',
+          triggerMinigame: true,
+          title: '일본·글로벌 진출과 역사 검수 위기',
+          desc: '악성 팝업 공격을 막아낸 뒤 일본 및 글로벌 진출을 앞두고 있습니다! 일본 사회의 [[와(和)]]와 [[무라하치부]] 문화를 이해하고, 〈용과 같이 6〉의 [[전함 야마토]] 프라모델 발매 취소 사태 같은 역사적 금기를 어떻게 검수할까요?',
+          reincChoice: {
+            text: '[★ 전생의 기억] "역사·문화 검수 전담팀 신설!" 각국 금기를 완벽히 피해 글로벌 흥행!',
+            tags: [['전생 보너스', 'tag-reinc']],
+            fx: { funds: 12, comm: 14, std: 10, ethics: 14 },
+            story: '전생의 기억으로 역사적 민감 요소를 사전에 완벽히 걸러내며 한·일 양국에서 극찬을 받았습니다!',
+            fact: '2·3주차 〈게임인문학〉: 〈용과 같이 6〉의 전함 야마토 사태처럼 문화·역사적 맥락을 놓치면 현지 발매 자체가 취소될 수 있습니다.',
+            news: '완벽한 현지화 & 역사 검수! 한·일 동시 흥행 쾌거'
+          },
+          choices: [
+            {
+              text: '비용과 시간이 들더라도 철저한 역사·문화 로컬라이징 검수를 거친다',
+              tags: [['신뢰·민심↑', 'tag-std']],
+              fx: { funds: -10, comm: 12, std: 8, ethics: 12 },
+              story: '출시가 조금 늦어졌지만, 각국 문화에 대한 깊은 존중으로 글로벌 시장에 성공적으로 안착했습니다.',
+              fact: '2·3주차 〈게임인문학〉: 일본의 와(和)·무라하치부 같은 문화적 문법과 역사 인식을 이해하는 것이 글로벌 진출의 핵심입니다.',
+              news: '성숙한 로컬라이징 호평! 해외 매체 "문화를 이해하는 개발사"'
+            },
+            {
+              text: '🚨 일정을 맞추기 위해 역사·문화 검수를 생략하고 그대로 강행 출시한다',
+              tags: [['즉시 BSOD (전함 야마토 쇼크)', 'tag-risk']],
+              instantDeath: 'f06',
+              story: '군국주의 상징 요소가 그대로 노출되며 〈용과 같이 6〉의 전함 야마토 사태처럼 발매가 전격 취소되어 파산했습니다!',
+              fact: '3주차 〈게임인문학〉: 〈용과 같이 6〉는 전함 야마토 프라모델 장면 하나로 한국 발매가 취소되었습니다.',
+              news: '[긴급] 역사 검수 실패로 현지 발매 전격 취소! 초대형 손실'
+            },
+            {
+              text: '논란이 될 만한 스토리와 캐릭터를 전부 삭제해 무난하게 낸다',
+              tags: [['안전 · 민심↓', 'tag-std']],
+              fx: { funds: 2, comm: -8, std: -4, ethics: 2 },
+              story: '발매 취소는 피했지만 "개성도 메시지도 없는 밍밍한 게임"이라는 평가를 받았습니다.',
+              fact: '3주차 〈게임인문학〉: 과도한 자기검열은 게임이 가진 서사적 매력을 떨어뜨립니다.',
+              news: '스토리 대거 삭제로 "무색무취 게임" 혹평'
+            },
+            {
+              text: '현지 전문 퍼블리셔와 수익을 나누고 검수 권한을 위임한다',
+              tags: [['안정적 진출', 'tag-std']],
+              fx: { funds: 4, comm: 4, std: 4, ethics: 4 },
+              story: '수수료는 떼였지만 큰 사고 없이 안정적으로 해외 시장에 이름을 알렸습니다.',
+              fact: '3주차 〈게임인문학〉: 해외 진출에서는 현지 사회의 인식 변화를 정확히 읽는 파트너십이 중요합니다.',
+              news: '현지 퍼블리셔와 손잡고 무난한 글로벌 데뷔'
+            }
+          ]
+        },
+        {
+          id: 'R7', year: 2013, week: '11주차 모바일 전환과 P2W',
+          title: '모바일 전환과 페이 투 윈(P2W)의 유혹',
+          desc: '스마트폰 시대가 열리며 모바일 게임이 폭발적으로 성장합니다! 경쟁사들은 구매력이 높은 30~40대 남성을 겨냥해 극단적인 [[페이 투 윈(P2W)]] 확률형 과금으로 천문학적 매출을 올리고 있습니다.',
+          choices: [
+            {
+              text: '30~40대 과금 유저를 정조준한 극단적 P2W 확률형 모델을 도입한다',
+              tags: [['자금+28 · 민심-18 · 신뢰-16', 'tag-risk']],
+              fx: { funds: 28, comm: -18, std: -4, ethics: -16 },
+              flag: 'p2wGreed',
+              story: '매출 1위를 찍으며 돈방석에 앉았습니다! 하지만 "영혼 없는 과금 공장"이라는 비난이 쏟아집니다.',
+              fact: '11주차 〈게임인문학〉: 페이 투 윈(P2W)은 경쟁에서 이기기 위해 유료 결제를 유도하며 30~40대 남성층이 가장 많이 지갑을 여는 구조입니다.',
+              news: '모바일 매출 1위 등극! 반면 유저들 "확률형 과금 지옥" 분노'
+            },
+            {
+              text: '꾸미기 아이템 중심의 착한 과금(BM)과 IP 신뢰를 지킨다',
+              tags: [['민심·신뢰↑↑', 'tag-std']],
+              fx: { funds: -4, comm: 14, std: 6, ethics: 12 },
+              story: '폭발적인 단기 매출은 없지만, "착한 게임사"로 입소문이 나며 롱런 기반을 다졌습니다.',
+              fact: '4·11주차 〈게임인문학〉: 단기 과금보다 장기적 팬덤과 신뢰가 IP의 수명을 결정합니다.',
+              news: '착한 과금 모델 호평! "오랜만에 믿고 하는 모바일 게임"'
+            },
+            {
+              text: '모바일과 PC·콘솔 크로스플레이 기술 표준화에 투자한다',
+              tags: [['표준↑↑ 자금↓', 'tag-std']],
+              fx: { funds: -10, comm: 8, std: 16, ethics: 4 },
+              story: '개발비는 많이 들었지만, 기기 경계를 허무는 앞선 기술력으로 업계 표준을 선도합니다.',
+              fact: '5주차 〈게임인문학〉: 플랫폼 전환기에는 새로운 규격과 호환성을 선점하는 것이 핵심입니다.',
+              news: 'PC-모바일 크로스플레이 기술 시연! 업계 "한 세대 앞선 표준"'
+            },
+            {
+              text: '모바일을 무시하고 기존 PC 온라인 게임 유지보수에만 집중한다',
+              tags: [['자금↑ 표준↓', 'tag-std']],
+              fx: { funds: 8, comm: -4, std: -10, ethics: 2 },
+              story: '당장 리스크는 피했지만, 거대한 모바일 시장의 파도를 놓치고 말았습니다.',
+              fact: '12주차 〈게임인문학〉: 시대와 플랫폼의 변화를 외면하면 서서히 도태됩니다.',
+              news: '모바일 전환 유보... 업계 "변화에 너무 소극적"'
+            }
+          ]
+        },
+        {
+          id: 'R8', year: 2017, week: '6주차 만리장성과 중국 판호',
+          title: '중국 판호 규제와 사드 한한령',
+          desc: '거대한 중국 시장이 [[판호]] 규제와 한한령이라는 현대판 만리장성에 막혔습니다! 수년간 준비한 신작의 중국 출시가 불투명해진 지금, 어떤 길을 택할까요?',
+          reincChoice: {
+            text: '[★ 전생의 기억] "판호 기다리다 망한다!" 스팀·북미·유럽 글로벌 시장으로 즉시 선회!',
+            tags: [['전생 보너스', 'tag-reinc']],
+            fx: { funds: 14, comm: 14, std: 12, ethics: 10 },
+            story: '전생의 기억으로 판호 리스크를 완벽히 피해 스팀 글로벌 동시접속자 상위권에 올랐습니다!',
+            fact: '6주차 〈게임인문학〉: 중국 게임 시장은 내부 규제와 외부 판호 장벽으로 장성 안에 갇힌 독특한 생태계를 형성했습니다.',
+            news: '스팀 글로벌 대흥행! "만리장성 너머 더 넓은 세계로"'
+          },
+          choices: [
+            {
+              text: '중국 의존도를 낮추고 스팀·북미·유럽 글로벌 시장으로 직진한다',
+              tags: [['표준·신뢰↑', 'tag-std']],
+              fx: { funds: -6, comm: 12, std: 10, ethics: 10 },
+              story: '현지화 비용은 들었지만 검열 없는 자유로운 창작으로 전 세계 게이머들을 사로잡았습니다.',
+              fact: '6주차 〈게임인문학〉: 역사는 폐쇄보다 개방이 더 큰 문화적·산업적 번영을 가져옴을 보여줍니다.',
+              news: '글로벌 직진 전략 적중! 해외 수출액 역대 최고 경신'
+            },
+            {
+              text: '중국 당국의 검열과 콘텐츠 수정을 전면 수용하며 판호를 기다린다',
+              tags: [['자금↑ 민심·신뢰↓', 'tag-risk']],
+              fx: { funds: 12, comm: -12, std: -6, ethics: -10 },
+              story: '우여곡절 끝에 매출은 올렸지만, 창작의 자유를 포기했다는 비판이 글로벌 커뮤니티에 퍼졌습니다.',
+              fact: '6주차 〈게임인문학〉: 거대 내수 시장의 유혹과 창작의 자유 사이의 딜레마는 현재진행형입니다.',
+              news: '중국 검열 전면 수용 논란... 글로벌 팬들 실망감 표출'
+            },
+            {
+              text: '동남아·대만·일본 등 아시아 신흥 시장으로 다변화한다',
+              tags: [['안정적 성장', 'tag-std']],
+              fx: { funds: 8, comm: 6, std: 4, ethics: 4 },
+              story: '특정 국가 리스크를 분산시키며 안정적인 아시아권 매출 기반을 확보했습니다.',
+              fact: '6주차 〈게임인문학〉: 글로벌 게임 산업에서 시장 다변화는 필수 생존 전략입니다.',
+              news: '아시아 시장 다변화 성공! 안정적 해외 매출 확보'
+            },
+            {
+              text: '판호 없이 우회 서버로 몰래 중국 서비스를 강행한다',
+              tags: [['고위험 도박', 'tag-risk']],
+              fx: { funds: 16, comm: -4, std: -8, ethics: -18 },
+              story: '당장 암시장 수익은 챙겼지만, 당국 단속과 법적 제재 위험이 회사 목을 조여옵니다.',
+              fact: '6주차 〈게임인문학〉: 편법적 우회는 장기적인 신뢰와 사업 지속성을 심각하게 훼손합니다.',
+              news: '중국 우회 서비스 강행 의혹... 업계 "위험한 불장난"'
+            }
+          ]
+        },
+        {
+          id: 'R9', year: 2019, week: '11·12주차 시대와 게임 & 레트로',
+          title: '배틀로얄, 디지털 문화유산, 그리고 레트로',
+          desc: '2019년, 극한 경쟁 시대를 반영한 [[배틀로얄]] 열풍과 노트르담 대성당 화재 당시 디지털 복원 공간이 된 〈[[어쌔신 크리드 유니티]]〉가 화제입니다. 동시에 [[노스탤지어]]와 [[므두셀라 증후군]]을 자극하는 〈슈퍼마리오 오딧세이〉식 3D+2D 레트로 결합도 인기입니다!',
+          choices: [
+            {
+              text: '〈어쌔신 크리드 유니티〉처럼 역사·문화유산을 정교하게 담은 명작을 만든다',
+              tags: [['신뢰·민심↑↑ S+루트', 'tag-std']],
+              fx: { funds: -6, comm: 14, std: 8, ethics: 16 },
+              flag: 'humanismPath',
+              story: '게임이 인류의 문화유산을 보존하는 예술 매체임을 증명하며 전 세계 언론의 극찬을 받았습니다!',
+              fact: '12주차 〈게임인문학〉: 2019년 노트르담 대성당 화재 당시 사람들은 〈어쌔신 크리드 유니티〉 속 대성당을 방문해 아쉬움을 달랬습니다.',
+              news: '디지털 문화유산 구현 극찬! "게임의 사회적 가치를 높였다"'
+            },
+            {
+              text: '〈슈퍼마리오 오딧세이〉처럼 3D 신작에 2D 도트 추억을 결합한다 (레트로)',
+              tags: [['레트로 A루트 · 자금·민심↑', 'tag-std']],
+              fx: { funds: 14, comm: 14, std: 6, ethics: 6 },
+              flag: 'retroPath',
+              story: '3040 세대의 므두셀라 증후군과 1020 세대의 신선함을 동시에 저격하며 역대급 흥행을 기록했습니다!',
+              fact: '11주차 〈게임인문학〉: 노스탤지어와 므두셀라 증후군을 현세대 기술과 결합한 레트로 전략은 강력한 흥행 공식입니다.',
+              news: '3D+2D 레트로 결합 대성공! 전 세대 게이머 호평 일색'
+            },
+            {
+              text: '〈배틀그라운드〉 열풍에 올라타 최후의 1인이 남는 배틀로얄 신작을 출시한다',
+              tags: [['자금↑↑ 표준↑', 'tag-std']],
+              fx: { funds: 18, comm: 6, std: 10, ethics: -2 },
+              story: '극한 경쟁 시대의 짜릿한 긴장감을 잘 살려내며 글로벌 동시접속자 상위권에 안착했습니다!',
+              fact: '12주차 〈게임인문학〉: 배틀로얄 장르는 무한경쟁에 내몰린 현대인의 모습을 게임 문법으로 반영한 대표 사례입니다.',
+              news: '배틀로얄 신작 돌풍! 전 세계 스트리머 방송 점령'
+            },
+            {
+              text: '추억만 팔고 껍데기만 바꾼 저예산 리마스터로 빠르게 수익을 챙긴다',
+              tags: [['자금↑ 민심↓↓', 'tag-risk']],
+              fx: { funds: 14, comm: -14, std: -8, ethics: -10 },
+              story: '개발비는 아꼈지만 "추억을 인질로 잡은 성의 없는 장사"라는 혹평을 들었습니다.',
+              fact: '11주차 〈게임인문학〉: 추억에 대한 존중 없는 리마스터는 팬덤의 신뢰를 빠르게 소진시킵니다.',
+              news: '성의 없는 리마스터 논란! 유저들 "추억 팔이 그만하라"'
+            }
+          ]
+        },
+        {
+          id: 'R10', year: 2022, week: '1·5주차 빅테크 표준과 플랫폼 격변',
+          title: '콜 오브 듀티 10년 조건 & 트위치 한국 철수',
+          desc: 'MS가 액티비전 블리자드를 82조 원에 인수하며 〈[[콜 오브 듀티]]〉를 10년간 소니 콘솔에서도 유지하는 조건을 걸었습니다. 한편 국내에서는 비싼 망사용료 문제로 [[트위치]] 철수 위기가 불거집니다. 플랫폼 지각변동에 어떻게 대응할까요?',
+          choices: [
+            {
+              text: '특정 콘솔에 종속되지 않는 멀티플랫폼·클라우드 표준을 구축한다',
+              tags: [['표준↑↑ S루트', 'tag-std']],
+              fx: { funds: -6, comm: 10, std: 18, ethics: 6 },
+              story: 'MS·소니·PC·차량 내 클라우드까지 모두 지원하는 개방형 표준으로 어떤 플랫폼 격변에도 흔들리지 않게 되었습니다!',
+              fact: '5·14주차 〈게임인문학〉: 빅테크들의 플랫폼 독점 경쟁 속에서 멀티플랫폼과 클라우드 표준 대응력이 생존을 가릅니다.',
+              news: '완벽한 멀티플랫폼·클라우드 표준 구축! 업계 "미래 대비 완료"'
+            },
+            {
+              text: '트위치 철수에 대비해 국내외 다중 스트리밍 크리에이터 생태계를 지원한다',
+              tags: [['민심↑↑', 'tag-std']],
+              fx: { funds: -8, comm: 16, std: 6, ethics: 8 },
+              story: '플랫폼 이탈로 혼란스러워하던 스트리머와 유저들이 우리 게임 생태계에 든든하게 정착했습니다.',
+              fact: '1주차 〈게임인문학〉: 트위치는 게임이 낳은 대표적 뉴미디어였으나 한국의 망사용료 문제 등으로 한국 사업을 종료했습니다.',
+              news: '크리에이터 상생 지원 프로그램 호평! 커뮤니티 결속력 강화'
+            },
+            {
+              text: '거대 플랫폼 한 곳과 독점 계약을 맺고 막대한 계약금을 받는다',
+              tags: [['자금↑↑ 표준↓', 'tag-risk']],
+              fx: { funds: 20, comm: -6, std: -10, ethics: -2 },
+              story: '당장 현금은 두둑해졌지만, 타 기종 유저들이 떠나고 플랫폼 정책에 종속되기 시작했습니다.',
+              fact: '5주차 〈게임인문학〉: 독점 계약은 단기 자금을 주지만 장기적인 표준 주도권을 내주는 선택입니다.',
+              news: '거액 독점 계약 체결! 타 플랫폼 유저들 "차별 대우" 불만'
+            },
+            {
+              text: '국가보조금과 산학협력 R&D 과제를 통해 차세대 인프라 비용을 절감한다',
+              tags: [['균형 · 자금·표준↑', 'tag-std']],
+              fx: { funds: 10, comm: 2, std: 8, ethics: 6 },
+              story: '안정적인 R&D 재원을 확보하며 내실 있게 차세대 기술력을 끌어올렸습니다.',
+              fact: '14주차 〈게임인문학〉: 오늘날 게임 산업은 국가 전략 산업으로 인정받아 보조금과 정책적 지원을 받기도 합니다.',
+              news: '차세대 게임 기술 국책 R&D 선정! 안정적 성장 발판 마련'
+            }
+          ]
+        },
+        {
+          id: 'R11', year: 2024, week: '14주차 콘코드 사태 vs 닌텐도 철학',
+          title: '4천억 대형 신작: 프로파간다 vs 닌텐도의 "상품" 철학',
+          desc: '8년간 4천억 원을 투입한 초대형 신작 출시 직전입니다! 〈[[콘코드]]〉·〈샤이닝니키〉·〈더 라스트오브어스 파트2〉처럼 강한 이념·PC주의를 전면에 내세울까요, [[닌텐도 상품 철학]]을 따를까요, 〈[[디트로이트 비컴 휴먼]]〉 같은 균형 잡힌 인문학적 질문을 던질까요?',
+          reincChoice: {
+            text: '[★ 전생의 기억] "4천억짜리 콘코드 꼴 나면 끝장이다!" 이념 논란을 전면 걷어내고 순수 재미로 대역전!',
+            tags: [['전생 보너스', 'tag-reinc']],
+            fx: { funds: 18, comm: 18, std: 10, ethics: 12 },
+            flag: 'nintendoWay',
+            story: '전생의 기억으로 2주 만의 서버 종료 참사를 막아내고, 역대 최고 판매량을 경신했습니다!',
+            fact: '14주차 〈게임인문학〉: 콘코드는 8년간 4천억 원 이상을 투입했으나 지나친 PC주의로 외면받아 2주 만에 서버를 종료했습니다.',
+            news: '4천억 대작 대흥행! "유저가 원하는 본질적 재미에 집중한 승리"'
+          },
+          choices: [
+            {
+              text: '[[닌텐도 상품 철학]]: 프로파간다를 배제하고 검증된 기술과 순수한 재미에 집중한다',
+              tags: [['S루트 · 민심·신뢰↑↑', 'tag-std']],
+              fx: { funds: 14, comm: 16, std: 8, ethics: 14 },
+              flag: 'nintendoWay',
+              story: '"게임을 작품이 아닌 최고의 상품(완구)으로 만든다"는 철학이 적중하며 전 세계 가족 단위 팬덤을 사로잡았습니다!',
+              fact: '14주차 〈게임인문학〉: 닌텐도는 게임을 완구의 연장선으로 다루며 프로파간다를 배제하고 검증된 기술을 기발하게 활용합니다.',
+              news: '글로벌 1,000만 장 돌파! "닌텐도에 비견되는 순수 재미의 명가"'
+            },
+            {
+              text: '〈디트로이트 비컴 휴먼〉처럼 강요 없이 "진짜 인간성"을 묻는 깊이 있는 서사를 담는다',
+              tags: [['인문 S+루트 · 신뢰↑↑', 'tag-std']],
+              fx: { funds: 6, comm: 14, std: 10, ethics: 16 },
+              flag: 'humanismPath',
+              story: '이념을 강요하는 대신 플레이어 스스로 고민하게 만드는 명작 서사로 올해의 게임(GOTY)을 수상했습니다!',
+              fact: '14주차 〈게임인문학〉: 〈디트로이트 비컴 휴먼〉은 코너·카라·마커스를 통해 인간성에 대한 깊은 인문학적 성찰을 이끌어냈습니다.',
+              news: '올해의 게임(GOTY) 수상! "가장 세련된 인문학적 스토리텔링"'
+            },
+            {
+              text: '🚨 4천억 신작에 극단적 PC주의와 정치적 프로파간다를 전면 배치한다',
+              tags: [['즉시 BSOD (콘코드 2주 서버 종료)', 'tag-risk']],
+              instantDeath: 'f08',
+              story: '유저들의 철저한 외면 속에 8년과 4천억 원이 단 2주 만에 증발하며 서버가 영구 종료되었습니다!',
+              fact: '14주차 〈게임인문학〉: 소니 퍼스트파티 게임 〈콘코드〉는 지나친 PC주의로 유저의 외면을 받아 2주 만에 서비스를 종료한 역사상 최대 실패 사례입니다.',
+              news: '[충격] 4천억 대작 출시 2주 만에 전격 서버 종료! 게임사 파산'
+            },
+            {
+              text: '대형 신작 리스크를 줄이기 위해 기존 인기작 확장팩과 굿즈 사업으로 선회한다',
+              tags: [['자금↑ 표준↓', 'tag-std']],
+              fx: { funds: 12, comm: -4, std: -8, ethics: 0 },
+              story: '큰 실패는 피했지만, 패키지는 매니아용 굿즈로만 남고 신작 혁신 동력은 약해졌습니다.',
+              fact: '14주차 〈게임인문학〉: 패키지는 매니아를 위한 굿즈 형식으로 유지되는 추세지만, 신작 혁신 없이는 한계가 따릅니다.',
+              news: '대형 신작 보류, 굿즈·확장팩 중심 보수적 경영 전환'
+            }
+          ]
+        },
+        {
+          id: 'R12', year: 2026, week: '14주차 게임의 미래와 스탠다드 완성',
+          title: '2026년, 게임엔진·디지털트윈 그리고 스탠다드의 완성',
+          desc: '어느덧 창업 30주년! 이제 게임엔진은 영상 제작, 디자인, [[디지털트윈]]까지 확장되는 미래 산업의 핵심입니다. 우리 회사의 30년 역사를 완성할 마지막 결단을 내려주세요!',
+          choices: [
+            {
+              text: '자체 게임엔진과 [[디지털트윈]] 기술로 전 산업의 글로벌 표준을 선도한다',
+              tags: [['디지털트윈 S루트 · 표준↑↑', 'tag-std']],
+              fx: { funds: 6, comm: 8, std: 20, ethics: 10 },
+              flag: 'twinPath',
+              story: '우리 게임엔진이 영화·건축·스마트시티 디지털트윈의 표준으로 채택되며 게임의 경계를 허물었습니다!',
+              fact: '14주차 〈게임인문학〉: 게임엔진은 이제 게임을 넘어 디지털트윈과 영상·디자인 산업을 이끄는 핵심 인프라입니다.',
+              news: '[특보] 자체 게임엔진, 글로벌 디지털트윈 표준 채택 쾌거!'
+            },
+            {
+              text: '대형 게임사로서 글로벌 서브컬처와 멀티플랫폼 시장을 석권한다',
+              tags: [['서브컬처 A루트 · 자금·민심↑', 'tag-std']],
+              fx: { funds: 16, comm: 14, std: 8, ethics: 6 },
+              flag: 'subculturePath',
+              story: '서브컬처와 글로벌 멀티플랫폼을 아우르는 거대 팬덤 제국으로 30주년을 화려하게 장식했습니다!',
+              fact: '12·14주차 〈게임인문학〉: 이제 서브컬처 게임은 대형 게임사들이 앞다투어 투자하는 글로벌 주류 시장이 되었습니다.',
+              news: '글로벌 서브컬처·멀티플랫폼 대성공! 전 세계 팬덤 열광'
+            },
+            {
+              text: '초심으로 돌아가 순수한 놀이와 인문학적 가치([[호모 루덴스]])의 정점을 찍는다',
+              tags: [['인문 S+루트 · 민심·신뢰↑↑', 'tag-std']],
+              fx: { funds: 4, comm: 16, std: 8, ethics: 16 },
+              flag: 'humanismPath',
+              story: '"게임은 인류의 문화를 비추는 가장 위대한 인문학"이라는 찬사와 함께 30년 역사의 아름다운 마침표를 찍었습니다.',
+              fact: '1·14주차 〈게임인문학〉: 놀이에서 시작된 게임은 기술과 인문학이 만나는 미래 문화의 중심입니다.',
+              news: '30주년 기념작 전 세계 기립박수! "게임은 인문학이다"'
+            },
+            {
+              text: '최대 수익을 실현하고 글로벌 빅테크 기업에 회사를 성공적으로 매각한다',
+              tags: [['자금↑↑ M&A 루트', 'tag-std']],
+              fx: { funds: 24, comm: -4, std: 4, ethics: 2 },
+              story: '역대급 기업 가치를 인정받으며 화려한 M&A 엑시트로 30년 경영을 마무리했습니다.',
+              fact: '5·14주차 〈게임인문학〉: 글로벌 게임 산업은 대규모 인수합병을 통해 거대 미디어·테크 생태계로 재편되고 있습니다.',
+              news: '[빅딜] 글로벌 빅테크에 사상 최대 규모 M&A 성공!'
+            }
+          ]
+        }
+      ];
+
+      /* =====================================================================
+         6. Persistent Save Data (localStorage wrapped safely in try/catch)
+      ===================================================================== */
+      const SAVE_KEY = 'GAME_CEO_95_KMOOC_V2';
+      let saveData = {
+        unlocked: [],
+        hasDiedOnce: false,
+        plays: 0,
+        bestRank: null,
+        company: '흑석소프트'
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              saveData.unlocked = Array.isArray(parsed.unlocked) ? parsed.unlocked : [];
+              saveData.hasDiedOnce = Boolean(parsed.hasDiedOnce);
+              saveData.plays = Number(parsed.plays) || 0;
+              saveData.bestRank = parsed.bestRank || null;
+              saveData.company = parsed.company || '흑석소프트';
+            }
+          }
+        } catch (e) {}
+      }
+
+      function persistSave() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+        } catch (e) {}
+      }
+
+      /* =====================================================================
+         7. State, Visual SVGs & Helpers
+      ===================================================================== */
+      let game = null;
+      let lastEnding = null;
+      let currentTemplate = 'news';
+      let currentDexFilter = 'ALL';
+      let showAllHints = false;
+      let stormTimerId = null;
+      let loaderTimeout = null;
+
+      const RANDOM_COMPANIES = ['흑석소프트', '용산인터랙티브', '청룡게임즈', '나우누리소프트', '하이텔스튜디오', '중앙픽셀'];
+
+      function getMascotSVG(mood) {
+        let eyes = '<rect x="5" y="6" width="2" height="2" fill="#000"/><rect x="9" y="6" width="2" height="2" fill="#000"/>';
+        let mouth = '<rect x="6" y="10" width="4" height="1" fill="#000"/>';
+        let extra = '';
+        if (mood === 'happy') {
+          mouth = '<rect x="5" y="9" width="1" height="1" fill="#000"/><rect x="6" y="10" width="4" height="1" fill="#000"/><rect x="10" y="9" width="1" height="1" fill="#000"/>';
+        } else if (mood === 'sweat') {
+          mouth = '<rect x="6" y="10" width="4" height="2" fill="#990000"/>';
+          extra = '<rect x="12" y="4" width="2" height="3" fill="#00bfff"/>';
+        } else if (mood === 'cool') {
+          eyes = '<rect x="4" y="6" width="8" height="2" fill="#000"/><rect x="5" y="6" width="2" height="1" fill="#fff"/>';
+        } else if (mood === 'skull') {
+          return `<svg width="46" height="46" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="3" y="2" width="10" height="9" fill="#eee" stroke="#000" stroke-width="1"/>
+            <rect x="5" y="5" width="2" height="2" fill="#000"/><rect x="9" y="5" width="2" height="2" fill="#000"/>
+            <rect x="6" y="11" width="4" height="3" fill="#eee" stroke="#000" stroke-width="1"/>
+          </svg>`;
+        }
+        return `<svg width="46" height="46" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="3" y="2" width="10" height="3" fill="#222"/>
+          <rect x="3" y="5" width="10" height="7" fill="#ffcc99"/>
+          ${eyes}${mouth}${extra}
+          <rect x="2" y="12" width="12" height="4" fill="#000080"/>
+          <rect x="7" y="12" width="2" height="4" fill="#cc0000"/>
+        </svg>`;
+      }
+
+      function getHQStage(funds) {
+        if (funds < 35) return {
+          name: '반지하 단칸방',
+          svg: `<svg width="46" height="46" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="0" y="11" width="16" height="5" fill="#555"/><rect x="2" y="7" width="12" height="6" fill="#998877" stroke="#000" stroke-width="1"/><rect x="5" y="9" width="3" height="2" fill="#ffff66"/><rect x="10" y="9" width="2" height="4" fill="#442200"/></svg>`
+        };
+        if (funds < 55) return {
+          name: '용산 전자상가',
+          svg: `<svg width="46" height="46" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="5" width="14" height="10" fill="#c0c0c0" stroke="#000" stroke-width="1"/><rect x="2" y="3" width="12" height="3" fill="#000080"/><rect x="3" y="8" width="4" height="3" fill="#88ccff"/><rect x="9" y="8" width="4" height="3" fill="#88ccff"/><rect x="6" y="12" width="4" height="3" fill="#333"/></svg>`
+        };
+        if (funds < 75) return {
+          name: '가산 디지털단지',
+          svg: `<svg width="46" height="46" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="3" width="10" height="12" fill="#708090" stroke="#000" stroke-width="1"/><rect x="5" y="5" width="2" height="2" fill="#ffff99"/><rect x="9" y="5" width="2" height="2" fill="#ffff99"/><rect x="5" y="8" width="2" height="2" fill="#88ddff"/><rect x="9" y="8" width="2" height="2" fill="#88ddff"/><rect x="6" y="12" width="4" height="3" fill="#222"/></svg>`
+        };
+        if (funds < 90) return {
+          name: '판교 테크노밸리',
+          svg: `<svg width="46" height="46" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="12" height="13" fill="#336699" stroke="#000" stroke-width="1"/><rect x="4" y="4" width="8" height="2" fill="#99eeff"/><rect x="4" y="7" width="8" height="2" fill="#99eeff"/><rect x="4" y="10" width="8" height="2" fill="#99eeff"/><rect x="6" y="13" width="4" height="2" fill="#ffd700"/></svg>`
+        };
+        return {
+          name: '글로벌 메가타워',
+          svg: `<svg width="46" height="46" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="3" fill="#ffd700"/><rect x="4" y="2" width="8" height="13" fill="#002266" stroke="#ffd700" stroke-width="1"/><rect x="5" y="4" width="6" height="2" fill="#00ffff"/><rect x="5" y="7" width="6" height="2" fill="#00ffff"/><rect x="5" y="10" width="6" height="2" fill="#00ffff"/><rect x="1" y="8" width="3" height="7" fill="#004488"/><rect x="12" y="8" width="3" height="7" fill="#004488"/></svg>`
+        };
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function updateTicker(msg) {
+        const el = document.getElementById('ticker-text');
+        const co = (game && game.company) || saveData.company;
+        el.textContent = `[PC통신 속보] ${co} — ${msg}`;
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = 'marquee 24s linear infinite';
+      }
+
+      function openModal(id) {
+        Sound.click();
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        Sound.click();
+        document.getElementById(id).classList.remove('open');
+      }
+
+      function closeStartMenu() {
+        document.getElementById('start-menu').classList.remove('open');
+      }
+
+      function refreshCounters() {
+        const cnt = saveData.unlocked.length;
+        const pct = Math.round((cnt / 30) * 100);
+        document.getElementById('icon-dex-cnt').textContent = cnt;
+        document.getElementById('intro-dex-cnt').textContent = cnt;
+        document.getElementById('intro-dex-pct').textContent = pct;
+        document.getElementById('intro-reinc-status').textContent = saveData.hasDiedOnce ? '★ 해금됨!' : '미해금';
+        document.getElementById('dex-head-cnt').textContent = cnt;
+        document.getElementById('dex-cnt-2').textContent = cnt;
+        document.getElementById('dex-pct').textContent = pct + '%';
+        document.getElementById('end-dex-cnt').textContent = cnt;
+        document.getElementById('bsod-dex-cnt').textContent = cnt;
+
+        const bestEl = document.getElementById('intro-best-rank');
+        if (saveData.bestRank) {
+          bestEl.textContent = saveData.bestRank;
+          bestEl.className = 'rank-stamp ' + (RANK_CLASS[saveData.bestRank] || 'rank-C');
+        } else {
+          bestEl.textContent = '없음';
+          bestEl.className = 'rank-stamp rank-C';
+        }
+      }
+
+      function renderHUD() {
+        if (!game) return;
+        const s = game.stats;
+        const setBar = (barId, valId, val) => {
+          const v = Math.max(0, Math.min(100, val));
+          const bar = document.getElementById(barId);
+          bar.style.width = v + '%';
+          bar.className = 'meter-fill' + (v <= 20 ? ' danger' : v >= 75 ? ' good' : '');
+          document.getElementById(valId).textContent = v;
+        };
+        setBar('bar-funds', 'val-funds', s.funds);
+        setBar('bar-comm', 'val-comm', s.comm);
+        setBar('bar-std', 'val-std', s.std);
+        setBar('bar-ethics', 'val-ethics', s.ethics);
+
+        const minVal = Math.min(s.funds, s.comm, s.std, s.ethics);
+        const avgVal = (s.funds + s.comm + s.std + s.ethics) / 4;
+        let mood = 'normal', moodText = '평온함';
+        if (minVal <= 0) { mood = 'skull'; moodText = '폐업!'; }
+        else if (minVal <= 20) { mood = 'sweat'; moodText = '식은땀!'; }
+        else if (avgVal >= 75) { mood = 'cool'; moodText = '전설급'; }
+        else if (avgVal >= 60) { mood = 'happy'; moodText = '자신만만'; }
+        document.getElementById('mascot-svg').innerHTML = getMascotSVG(mood);
+        document.getElementById('mascot-mood').textContent = moodText;
+
+        const hq = getHQStage(s.funds);
+        document.getElementById('hq-svg').innerHTML = hq.svg;
+        document.getElementById('hq-name').textContent = hq.name;
+      }
+
+      /* =====================================================================
+         8. Core Game Loop & Round Transition Loader
+      ===================================================================== */
+      function startNewGame() {
+        const inputEl = document.getElementById('company-input');
+        const name = (inputEl.value || '').trim() || '흑석소프트';
+        saveData.company = name;
+        saveData.plays += 1;
+        persistSave();
+        Sound.startup();
+
+        game = {
+          company: name,
+          roundIdx: 0,
+          stats: { funds: 50, comm: 50, std: 50, ethics: 50 },
+          flags: {},
+          usedReinc: false,
+          history: [],
+          finished: false
+        };
+
+        document.getElementById('bsod-screen').classList.remove('open');
+        document.getElementById('view-intro').classList.add('hidden');
+        document.getElementById('view-ending').classList.add('hidden');
+        document.getElementById('view-play').classList.remove('hidden');
+        document.getElementById('hud-panel').classList.remove('hidden');
+        document.getElementById('win-title-text').textContent = `GAME_CEO_95.EXE - [${name}]`;
+        renderRound();
+      }
+
+      function getEffectiveRound(idx) {
+        const base = ROUNDS[idx];
+        if (!base) return null;
+        if (base.branchIf === 'badaStory' && game.flags.badaStory) {
+          return {
+            id: base.id, year: base.year, week: base.branchData.week,
+            title: base.branchData.title, desc: base.branchData.desc,
+            reincChoice: base.branchData.reincChoice,
+            choices: base.branchData.choices, isBranch: true
+          };
+        }
+        return base;
+      }
+
+      function renderRound() {
+        if (!game || game.finished) return;
+        const r = getEffectiveRound(game.roundIdx);
+        if (!r) {
+          finishGameWithEnding(evaluateFinalEnding());
+          return;
+        }
+        renderHUD();
+        document.getElementById('round-year').textContent = r.year + '년';
+        document.getElementById('round-num').textContent = `ROUND ${game.roundIdx + 1} / ${ROUNDS.length}`;
+        document.getElementById('round-week').textContent = r.week;
+        document.getElementById('round-branch-badge').classList.toggle('hidden', !r.isBranch);
+
+        document.getElementById('event-title').textContent = r.title;
+        document.getElementById('event-desc').innerHTML = linkifyKeywords(r.desc);
+
+        const listEl = document.getElementById('choices-list');
+        listEl.innerHTML = '';
+
+        const activeChoices = [];
+        // Unlock Golden "전생의 기억" choice if player has died at least once
+        if (r.reincChoice && saveData.hasDiedOnce) {
+          activeChoices.push(Object.assign({ isReinc: true }, r.reincChoice));
+        }
+        r.choices.forEach(ch => activeChoices.push(ch));
+        game.currentChoices = activeChoices;
+
+        activeChoices.forEach((ch, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'win-btn choice-btn' + (ch.isReinc ? ' reincarnation' : '');
+          const tagsHtml = (ch.tags || []).map(t => `<span class="tag ${t[1]}">${t[0]}</span>`).join('');
+          btn.innerHTML = `
+            <span class="choice-num">${idx + 1}</span>
+            <div class="choice-body">
+              <div>${linkifyKeywords(ch.text)}</div>
+              <div class="tag-row">${tagsHtml}</div>
+            </div>
+          `;
+          btn.addEventListener('click', (e) => {
+            if (e.target.closest('.kw-link')) return; // Allow clicking keyword links inside choice text
+            handleChoice(ch, r);
+          });
+          listEl.appendChild(btn);
+        });
+      }
+
+      function handleChoice(ch, r) {
+        if (!game || game.finished) return;
+        if (ch.isReinc) game.usedReinc = true;
+        if (ch.flag) game.flags[ch.flag] = true;
+
+        if (ch.instantDeath) {
+          triggerBSOD(ch.instantDeath);
+          return;
+        }
+        if (typeof ch.instantCheck === 'function') {
+          const deathId = ch.instantCheck(game.stats);
+          if (deathId) {
+            triggerBSOD(deathId);
+            return;
+          }
+        }
+
+        const fx = ch.fx || {};
+        const deltas = [];
+        const labels = { funds: '💰자금', comm: '❤️민심', std: '⚙️표준', ethics: '⚖️신뢰' };
+        ['funds', 'comm', 'std', 'ethics'].forEach(k => {
+          const d = fx[k] || 0;
+          if (d !== 0) {
+            game.stats[k] = Math.max(0, Math.min(100, game.stats[k] + d));
+            deltas.push({ label: labels[k], val: d });
+          }
+        });
+
+        const cleanChoiceText = ch.text.replace(/\[\[([^\]]+)\]\]/g, '$1');
+        game.history.push(`${r.year}년: ${cleanChoiceText.slice(0, 28)}...`);
+        renderHUD();
+        if (ch.news) updateTicker(ch.news);
+
+        // Check zero-stat instant BSOD
+        if (game.stats.funds <= 0) { triggerBSOD('f01'); return; }
+        if (game.stats.comm <= 0) { triggerBSOD('f02'); return; }
+        if (game.stats.std <= 0) { triggerBSOD('f03'); return; }
+        if (game.stats.ethics <= 0) { triggerBSOD('f04'); return; }
+
+        const totalDelta = (fx.funds || 0) + (fx.comm || 0) + (fx.std || 0) + (fx.ethics || 0);
+        if (totalDelta >= 0) Sound.good(); else Sound.bad();
+
+        document.getElementById('res-win-title').textContent = `${r.year}년 경영 결과 보고`;
+        document.getElementById('res-title').textContent = ch.isReinc ? '★ 전생의 기억 대성공!' : '결단 결과';
+        document.getElementById('res-story').textContent = ch.story || '';
+        document.getElementById('res-deltas').innerHTML = deltas.map(d =>
+          `<span class="delta-chip ${d.val > 0 ? 'delta-pos' : 'delta-neg'}">${d.label} ${d.val > 0 ? '+' + d.val : d.val}</span>`
+        ).join('');
+        document.getElementById('res-fact-head').textContent = `📚 〈게임인문학〉 팩트체크 (${r.week})`;
+        document.getElementById('res-fact-body').textContent = ch.fact || '';
+
+        document.getElementById('result-modal').classList.add('open');
+      }
+
+      function showRoundTransition(nextCallback) {
+        const loader = document.getElementById('round-loader');
+        const fill = document.getElementById('loader-bar-fill');
+        const nextRound = ROUNDS[game.roundIdx + 1];
+        document.getElementById('loader-title').textContent = nextRound
+          ? `${nextRound.year}년으로 시간 이동 중...`
+          : '2026년 최종 결산 중...';
+        document.getElementById('loader-tip-text').textContent = getRandomTip();
+
+        fill.style.transition = 'none';
+        fill.style.width = '0%';
+        loader.classList.add('open');
+        void fill.offsetWidth;
+        fill.style.transition = 'width 0.85s linear';
+        fill.style.width = '100%';
+
+        const done = () => {
+          clearTimeout(loaderTimeout);
+          loader.removeEventListener('click', done);
+          loader.classList.remove('open');
+          nextCallback();
+        };
+        loader.addEventListener('click', done);
+        loaderTimeout = setTimeout(done, 900);
+      }
+
+      function proceedNextRound() {
+        Sound.click();
+        document.getElementById('result-modal').classList.remove('open');
+        if (!game || game.finished) return;
+
+        // Trigger Pop-up Blocker Minigame entering Round 6 (index 5)
+        if (game.roundIdx === 4 && !game.flags.minigameDone) {
+          game.flags.minigameDone = true;
+          startPopupMinigame();
+          return;
+        }
+
+        showRoundTransition(() => {
+          game.roundIdx += 1;
+          if (game.roundIdx >= ROUNDS.length) {
+            finishGameWithEnding(evaluateFinalEnding());
+          } else {
+            renderRound();
+          }
+        });
+      }
+
+      /* =====================================================================
+         9. Win95 Pop-up Blocker Minigame (7 Popups in 10 Seconds)
+      ===================================================================== */
+      function startPopupMinigame() {
+        const layer = document.getElementById('popup-storm-layer');
+        const container = document.getElementById('storm-popups-container');
+        const leftEl = document.getElementById('storm-left');
+        const fillEl = document.getElementById('storm-timer-fill');
+
+        const msgs = [
+          'CRACK_95.EXE 유포 감지!',
+          '악성 광고 팝업 침입!',
+          '시리얼 키 유출 경고!',
+          '불법 복제 서버 접속 시도!',
+          '방화벽 포트 스캔 감지!',
+          '의심스러운 패치 파일 실행!',
+          '메모리 과부하 긴급 경고!'
+        ];
+
+        container.innerHTML = '';
+        let remaining = msgs.length;
+        leftEl.textContent = remaining;
+        fillEl.style.width = '100%';
+        layer.classList.add('open');
+        Sound.alarm();
+
+        const maxX = Math.max(20, window.innerWidth - 265);
+        const maxY = Math.max(150, window.innerHeight - 175);
+
+        msgs.forEach((m, i) => {
+          const pop = document.createElement('div');
+          pop.className = 'storm-popup bevel-out';
+          const rx = Math.floor(14 + Math.random() * (maxX - 14));
+          const ry = Math.floor(130 + Math.random() * (maxY - 130));
+          pop.style.left = rx + 'px';
+          pop.style.top = ry + 'px';
+          pop.innerHTML = `
+            <div class="title-bar" style="background:#800000;">
+              <div class="title-left"><span>⚠️</span><span>보안 경고 #${i + 1}</span></div>
+              <button type="button" class="win-ctrl-btn storm-x">×</button>
+            </div>
+            <div style="padding:10px;text-align:center;display:flex;flex-direction:column;gap:8px;">
+              <div style="font-weight:bold;color:#cc0000;">${m}</div>
+              <button type="button" class="win-btn win-btn-primary storm-x">차단 (X)</button>
+            </div>
+          `;
+          pop.querySelectorAll('.storm-x').forEach(btn => {
+            btn.addEventListener('click', () => {
+              Sound.click();
+              pop.remove();
+              remaining -= 1;
+              leftEl.textContent = remaining;
+              if (remaining <= 0) {
+                clearInterval(stormTimerId);
+                layer.classList.remove('open');
+                Sound.good();
+                game.stats.funds = Math.min(100, game.stats.funds + 8);
+                game.stats.std = Math.min(100, game.stats.std + 8);
+                showToast('✅ 악성 팝업 7개 완벽 차단! 자금 +8, 표준 +8 보너스!');
+                game.roundIdx += 1;
+                renderRound();
+              }
+            });
+          });
+          container.appendChild(pop);
+        });
+
+        let timeLeft = 100; // 10.0 seconds (100ms ticks)
+        clearInterval(stormTimerId);
+        stormTimerId = setInterval(() => {
+          timeLeft -= 1;
+          fillEl.style.width = timeLeft + '%';
+          if (timeLeft <= 0) {
+            clearInterval(stormTimerId);
+            layer.classList.remove('open');
+            Sound.bad();
+            game.stats.funds = Math.max(0, game.stats.funds - 12);
+            game.stats.comm = Math.max(0, game.stats.comm - 10);
+            renderHUD();
+            if (game.stats.funds <= 0) { triggerBSOD('f01'); return; }
+            if (game.stats.comm <= 0) { triggerBSOD('f02'); return; }
+            showToast('⚠️ 팝업 차단 실패! 자금 -12, 민심 -10 피해 발생!');
+            game.roundIdx += 1;
+            renderRound();
+          }
+        }, 100);
+      }
+
+      /* =====================================================================
+         10. Ending Calculation, BSOD & Unlocking
+      ===================================================================== */
+      function unlockEnding(ending) {
+        const isNew = !saveData.unlocked.includes(ending.id);
+        if (isNew) saveData.unlocked.push(ending.id);
+        if (ending.rank === 'F') saveData.hasDiedOnce = true;
+        if (!saveData.bestRank || RANK_ORDER[ending.rank] > RANK_ORDER[saveData.bestRank]) {
+          saveData.bestRank = ending.rank;
+        }
+        persistSave();
+        refreshCounters();
+        return isNew;
+      }
+
+      function evaluateFinalEnding() {
+        const s = game.stats;
+        const f = game.flags;
+        const avg = (s.funds + s.comm + s.std + s.ethics) / 4;
+        const unethical = Boolean(f.badaStory || f.p2wGreed);
+
+        // S+ (3 Hidden)
+        if (s.funds >= 80 && s.comm >= 80 && s.std >= 80 && s.ethics >= 80 && !unethical) return 'sp01';
+        if (s.comm >= 85 && s.ethics >= 85 && (f.humanismPath || f.retroPath)) return 'sp02';
+        if (game.usedReinc && s.funds >= 70 && s.comm >= 70 && s.std >= 70 && s.ethics >= 70) return 'sp03';
+
+        // S (4)
+        if (s.std >= 85) return 's01';
+        if (f.nintendoWay && s.ethics >= 75) return 's02';
+        if (f.twinPath && s.std >= 75) return 's03';
+        if (f.copyleftWin && s.comm >= 75) return 's04';
+
+        // A (5)
+        if (s.funds >= 60 && s.comm >= 60 && s.std >= 60 && s.ethics >= 60) return 'a01';
+        if (f.retroPath && s.comm >= 65) return 'a02';
+        if (s.comm >= 75) return 'a03';
+        if (f.subculturePath && s.funds >= 65) return 'a04';
+        if (s.ethics >= 75) return 'a05';
+
+        // C (5)
+        if (f.p2wGreed && s.comm < 40) return 'c01';
+        if (s.std < 35) return 'c02';
+        if (s.funds < 40 && s.std < 45) return 'c03';
+        if (s.ethics < 40) return 'c04';
+        if (avg < 45) return 'c05';
+
+        // B (5)
+        if (s.funds < 50 && s.comm >= 55) return 'b02';
+        if (f.retroPath) return 'b03';
+        if (s.std >= 60 && s.comm < 50) return 'b04';
+        if (s.funds >= 70) return 'b05';
+        return 'b01';
+      }
+
+      function defaultTemplateForRank(rank) {
+        if (rank === 'F') return 'bsod';
+        if (rank === 'S+' || rank === 'S') return 'biz';
+        if (rank === 'A') return 'mag';
+        if (rank === 'B') return 'news';
+        return 'bbs';
+      }
+
+      function triggerBSOD(endingId) {
+        game.finished = true;
+        const ending = getEndingById(endingId);
+        lastEnding = ending;
+        const isNew = unlockEnding(ending);
+        Sound.bsod();
+
+        document.getElementById('bsod-code').textContent = ending.code;
+        document.getElementById('bsod-id').textContent = `#${ending.num} / 30`;
+        document.getElementById('bsod-title').textContent = ending.title;
+        document.getElementById('bsod-cause').textContent = ending.desc;
+        document.getElementById('bsod-kmooc').textContent = `🎓 관련 〈게임인문학〉: ${ending.week}`;
+        document.getElementById('bsod-new').classList.toggle('hidden', !isNew);
+        const s = game.stats;
+        document.getElementById('bsod-stats').textContent =
+          `[${game.company}] 최종 지표 — 💰자금 ${s.funds} | ❤️민심 ${s.comm} | ⚙️표준 ${s.std} | ⚖️신뢰 ${s.ethics}`;
+
+        drawResultCard('bsod-canvas', ending, game.company, game.stats, 'bsod');
+        document.getElementById('bsod-screen').classList.add('open');
+      }
+
+      function finishGameWithEnding(endingId) {
+        game.finished = true;
+        const ending = getEndingById(endingId);
+        lastEnding = ending;
+        const isNew = unlockEnding(ending);
+        Sound.fanfare();
+
+        document.getElementById('view-play').classList.add('hidden');
+        document.getElementById('view-ending').classList.remove('hidden');
+
+        document.getElementById('end-id-label').textContent = `ENDING #${ending.num} / 30`;
+        const stamp = document.getElementById('end-rank-stamp');
+        stamp.textContent = ending.rank;
+        stamp.className = 'rank-stamp ' + (RANK_CLASS[ending.rank] || 'rank-B');
+        document.getElementById('end-new-pill').classList.toggle('hidden', !isNew);
+        document.getElementById('end-title').textContent = ending.title;
+        document.getElementById('end-company').textContent = game.company;
+        document.getElementById('end-desc').textContent = ending.desc;
+        document.getElementById('end-kmooc').textContent = `연계 주차: ${ending.week}`;
+
+        const s = game.stats;
+        document.getElementById('end-stats-row').innerHTML = `
+          <span class="delta-chip">💰 자금 ${s.funds}</span>
+          <span class="delta-chip">❤️ 민심 ${s.comm}</span>
+          <span class="delta-chip">⚙️ 표준 ${s.std}</span>
+          <span class="delta-chip">⚖️ 신뢰 ${s.ethics}</span>
+        `;
+
+        document.getElementById('end-timeline').innerHTML = game.history.map(h =>
+          `<div class="timeline-row">• ${h}</div>`
+        ).join('');
+
+        currentTemplate = defaultTemplateForRank(ending.rank);
+        updateTemplateButtons();
+        drawResultCard('ending-canvas', ending, game.company, game.stats, currentTemplate);
+      }
+
+      function updateTemplateButtons() {
+        document.querySelectorAll('#tpl-switcher .tpl-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tpl === currentTemplate);
+        });
+      }
+
+      /* =====================================================================
+         11. High-Res Retro PNG Result Card Generator (6 Selectable Templates)
+      ===================================================================== */
+      function wrapText(ctx, text, x, y, maxW, lineH) {
+        const chars = text.split('');
+        let line = '';
+        let cy = y;
+        for (let i = 0; i < chars.length; i++) {
+          const test = line + chars[i];
+          if (ctx.measureText(test).width > maxW && line.length > 0) {
+            ctx.fillText(line, x, cy);
+            line = chars[i];
+            cy += lineH;
+          } else {
+            line = test;
+          }
+        }
+        if (line) ctx.fillText(line, x, cy);
+      }
+
+      function drawStatBarsOnCanvas(ctx, s, x, y, w, textColor) {
+        const items = [
+          { label: '💰 자금력', val: s.funds, color: '#eab308' },
+          { label: '❤️ 유저 민심', val: s.comm, color: '#ef4444' },
+          { label: '⚙️ 표준·규격력', val: s.std, color: '#3b82f6' },
+          { label: '⚖️ 신뢰·도덕성', val: s.ethics, color: '#22c55e' }
+        ];
+        ctx.font = 'bold 18px DungGeunMo, Malgun Gothic';
+        items.forEach((it, i) => {
+          const ry = y + i * 36;
+          ctx.fillStyle = textColor;
+          ctx.fillText(`${it.label}: ${it.val}`, x, ry + 16);
+          ctx.fillStyle = 'rgba(128,128,128,0.35)';
+          ctx.fillRect(x + 190, ry, w - 190, 20);
+          ctx.fillStyle = it.color;
+          ctx.fillRect(x + 190, ry, ((w - 190) * Math.max(0, Math.min(100, it.val))) / 100, 20);
+          ctx.strokeStyle = textColor;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 190, ry, w - 190, 20);
+        });
+      }
+
+      function drawResultCard(canvasId, ending, company, stats, tpl) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const s = stats || { funds: 50, comm: 50, std: 50, ethics: 50 };
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.textAlign = 'left';
+
+        if (tpl === 'biz') {
+          // 글로벌 비즈니스 특집호
+          const grd = ctx.createLinearGradient(0, 0, W, H);
+          grd.addColorStop(0, '#0f172a'); grd.addColorStop(1, '#3b1d0a');
+          ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 10; ctx.strokeRect(20, 20, W - 40, H - 40);
+          ctx.fillStyle = '#ffd700'; ctx.font = 'bold 26px DungGeunMo, monospace';
+          ctx.fillText('★ GLOBAL BUSINESS SPECIAL EDITION ★', 56, 82);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 44px DungGeunMo, Malgun Gothic';
+          ctx.fillText(ending.title, 56, 155);
+          ctx.fillStyle = '#fde047'; ctx.font = '22px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`RANK ${ending.rank}  |  #${ending.num}/30  |  ${company}`, 56, 205);
+          ctx.fillStyle = '#e2e8f0'; ctx.font = '22px DungGeunMo, Malgun Gothic';
+          wrapText(ctx, ending.desc, 56, 280, W - 112, 36);
+          drawStatBarsOnCanvas(ctx, s, 56, 480, W - 112, '#ffffff');
+          ctx.fillStyle = 'rgba(255,215,0,0.16)'; ctx.fillRect(56, 680, W - 112, 130);
+          ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2; ctx.strokeRect(56, 680, W - 112, 130);
+          ctx.fillStyle = '#ffd700'; ctx.font = 'bold 21px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`🎓 〈게임인문학〉 연계: ${ending.week}`, 76, 730);
+          ctx.fillStyle = '#fff'; ctx.font = '19px DungGeunMo, Malgun Gothic';
+          ctx.fillText('실제 역사가 궁금하다면? 중앙대 K-MOOC 〈게임인문학〉', 76, 775);
+
+        } else if (tpl === 'news') {
+          // 1995년 일간지 1면
+          ctx.fillStyle = '#f4ecd8'; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = '#222'; ctx.lineWidth = 6; ctx.strokeRect(24, 24, W - 48, H - 48);
+          ctx.fillStyle = '#aa0000'; ctx.fillRect(48, 48, 120, 44);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 26px DungGeunMo, Malgun Gothic'; ctx.fillText('호 외', 74, 79);
+          ctx.fillStyle = '#111'; ctx.font = 'bold 40px DungGeunMo, Malgun Gothic';
+          ctx.fillText('흑 석 경 제 일 보', 190, 84);
+          ctx.fillRect(48, 108, W - 96, 4);
+          ctx.fillStyle = '#000'; ctx.font = 'bold 38px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`[${company}] ${ending.title}!`, 52, 175);
+          ctx.fillStyle = '#444'; ctx.font = '20px DungGeunMo, monospace';
+          ctx.fillText(`RANK ${ending.rank}  |  ENDING #${ending.num}/30  |  1995-2026 특별판`, 52, 218);
+          ctx.fillStyle = '#111'; ctx.font = '22px DungGeunMo, Malgun Gothic';
+          wrapText(ctx, ending.desc, 52, 290, W - 104, 36);
+          drawStatBarsOnCanvas(ctx, s, 52, 485, W - 104, '#111111');
+          ctx.fillStyle = '#e5dcc2'; ctx.fillRect(52, 685, W - 104, 130);
+          ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.strokeRect(52, 685, W - 104, 130);
+          ctx.fillStyle = '#111'; ctx.font = 'bold 21px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`📰 [해설] 중앙대 K-MOOC 〈게임인문학〉 (${ending.week})`, 72, 735);
+          ctx.font = '19px DungGeunMo, Malgun Gothic';
+          ctx.fillText('실제 역사가 궁금하다면? 중앙대 K-MOOC 〈게임인문학〉', 72, 780);
+
+        } else if (tpl === 'mag') {
+          // 90년대 게임잡지 표지
+          ctx.fillStyle = '#0033aa'; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#ffdd00'; ctx.fillRect(0, 0, W, 135);
+          ctx.fillStyle = '#cc0000'; ctx.font = 'bold 52px DungGeunMo, monospace';
+          ctx.fillText("GAME CHAMP '95", 48, 86);
+          ctx.fillStyle = '#111'; ctx.font = 'bold 20px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`특집호 | RANK ${ending.rank} | #${ending.num}/30`, 48, 122);
+          ctx.fillStyle = '#ffff00'; ctx.font = 'bold 40px DungGeunMo, Malgun Gothic';
+          ctx.fillText(ending.title, 48, 200);
+          ctx.fillStyle = '#fff'; ctx.font = '22px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`주인공 기업: ${company}`, 48, 240);
+          ctx.fillStyle = '#fff'; ctx.font = '22px DungGeunMo, Malgun Gothic';
+          wrapText(ctx, ending.desc, 48, 305, W - 96, 36);
+          drawStatBarsOnCanvas(ctx, s, 48, 495, W - 96, '#ffffff');
+          ctx.fillStyle = '#ffffcc'; ctx.fillRect(48, 695, W - 96, 120);
+          ctx.fillStyle = '#000'; ctx.font = 'bold 20px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`정가 ₩5,500 | 연계: ${ending.week}`, 68, 742);
+          ctx.font = '18px DungGeunMo, Malgun Gothic';
+          ctx.fillText('실제 역사가 궁금하다면? 중앙대 K-MOOC 〈게임인문학〉', 68, 785);
+
+        } else if (tpl === 'cert') {
+          // K-MOOC 명예의 전당 상장
+          ctx.fillStyle = '#fffdf5'; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = '#b45309'; ctx.lineWidth = 12; ctx.strokeRect(24, 24, W - 48, H - 48);
+          ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3; ctx.strokeRect(40, 40, W - 80, H - 80);
+          ctx.fillStyle = '#92400e'; ctx.font = 'bold 46px DungGeunMo, Malgun Gothic';
+          ctx.fillText('명 예 의  전 당  상 장', 165, 130);
+          ctx.fillStyle = '#111'; ctx.font = 'bold 24px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`수상 기업: ${company}   (RANK ${ending.rank} · #${ending.num}/30)`, 68, 205);
+          ctx.fillStyle = '#000080'; ctx.font = 'bold 36px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`칭호: ${ending.title}`, 68, 265);
+          ctx.fillStyle = '#222'; ctx.font = '22px DungGeunMo, Malgun Gothic';
+          wrapText(ctx, ending.desc, 68, 330, W - 136, 36);
+          drawStatBarsOnCanvas(ctx, s, 68, 515, W - 136, '#111111');
+          ctx.fillStyle = '#92400e'; ctx.font = 'bold 20px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`위 기업은 1995~2026년 게임 산업을 완주하였기에 이 상장을 수여함.`, 68, 720);
+          ctx.fillText(`연계 강의: 중앙대학교 K-MOOC 〈게임인문학〉 (${ending.week})`, 68, 765);
+
+        } else if (tpl === 'bbs') {
+          // 하이텔/천리안 PC통신 공지문
+          ctx.fillStyle = '#001133'; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = '#00ff66'; ctx.lineWidth = 4; ctx.strokeRect(22, 22, W - 44, H - 44);
+          ctx.fillStyle = '#00ff66'; ctx.font = 'bold 25px DungGeunMo, monospace';
+          ctx.fillText('>> 하이텔/천리안 게임동호회 공식 공지문 <<', 48, 76);
+          ctx.fillStyle = '#ffff00'; ctx.font = 'bold 38px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`[${company}] ${ending.title}`, 48, 150);
+          ctx.fillStyle = '#00ffff'; ctx.font = '20px DungGeunMo, monospace';
+          ctx.fillText(`RANK ${ending.rank}  |  ENDING #${ending.num}/30  |  조회수 9,999`, 48, 195);
+          ctx.fillStyle = '#00ff66'; ctx.font = '22px DungGeunMo, Malgun Gothic';
+          wrapText(ctx, ending.desc, 48, 270, W - 96, 36);
+          drawStatBarsOnCanvas(ctx, s, 48, 470, W - 96, '#00ff66');
+          ctx.fillStyle = '#00ffff'; ctx.font = '20px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`> [관련 강의] 〈게임인문학〉 ${ending.week}`, 48, 690);
+          ctx.fillStyle = '#ffffff'; ctx.font = '19px DungGeunMo, Malgun Gothic';
+          ctx.fillText('> 실제 역사가 궁금하다면? 중앙대 K-MOOC 〈게임인문학〉', 48, 735);
+          ctx.fillStyle = '#00ff66'; ctx.fillText('C:\\GAME_CEO_95> _', 48, 795);
+
+        } else {
+          // Windows 95 블루스크린 폐업 진단서
+          ctx.fillStyle = '#0000aa'; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#c0c0c0'; ctx.fillRect(280, 48, 240, 44);
+          ctx.fillStyle = '#0000aa'; ctx.font = 'bold 28px DungGeunMo, monospace';
+          ctx.fillText('Windows 95', 322, 80);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 21px DungGeunMo, monospace';
+          ctx.fillText(ending.code, 55, 140);
+          ctx.fillStyle = '#ffff00'; ctx.font = 'bold 38px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`💀 ${ending.title}`, 55, 200);
+          ctx.fillStyle = '#ff9999'; ctx.font = '22px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`폐업 진단서 (RANK ${ending.rank})  |  #${ending.num}/30  |  ${company}`, 55, 245);
+          ctx.fillStyle = '#ffffff'; ctx.font = '22px DungGeunMo, Malgun Gothic';
+          wrapText(ctx, ending.desc, 55, 310, W - 110, 36);
+          drawStatBarsOnCanvas(ctx, s, 55, 500, W - 110, '#ffffff');
+          ctx.fillStyle = '#ffffcc'; ctx.fillRect(55, 700, W - 110, 120);
+          ctx.strokeStyle = '#808000'; ctx.lineWidth = 2; ctx.strokeRect(55, 700, W - 110, 120);
+          ctx.fillStyle = '#cc0000'; ctx.font = 'bold 20px DungGeunMo, Malgun Gothic';
+          ctx.fillText(`🎓 원인 분석 (〈게임인문학〉): ${ending.week}`, 75, 745);
+          ctx.fillStyle = '#111'; ctx.font = '18px DungGeunMo, Malgun Gothic';
+          ctx.fillText('실제 역사가 궁금하다면? 중앙대 K-MOOC 〈게임인문학〉', 75, 790);
+        }
+
+        // Universal Footer
+        ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(0, H - 50, W, 50);
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.font = '18px DungGeunMo, monospace';
+        ctx.fillText('GAME_CEO_95.EXE  |  중앙대학교 K-MOOC 〈게임인문학〉 (심호남 교수)', W / 2, H - 18);
+      }
+
+      function downloadCanvasCard(canvasId) {
+        Sound.click();
+        try {
+          const canvas = document.getElementById(canvasId);
+          const link = document.createElement('a');
+          const co = (game && game.company) || saveData.company;
+          const num = lastEnding ? lastEnding.num : '00';
+          link.download = `GAME_CEO_95_${co}_END${num}.png`;
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('🖼️ 결과 카드 PNG 이미지가 저장되었습니다!');
+        } catch (e) {
+          showToast('이미지 저장 중 오류가 발생했습니다.');
+        }
+      }
+
+      function copyShareText() {
+        Sound.click();
+        if (!lastEnding) return;
+        const co = (game && game.company) || saveData.company;
+        const text = `[GAME_CEO_95.EXE 결과]\n🏢 회사명: ${co}\n🏆 엔딩: #${lastEnding.num} [${lastEnding.rank}] ${lastEnding.title}\n📖 엔딩 도감: ${saveData.unlocked.length}/30\n🎓 실제 역사가 궁금하다면? 중앙대학교 K-MOOC 〈게임인문학〉 (심호남 교수)`;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('📋 결과 텍스트가 클립보드에 복사되었습니다!');
+        } catch (e) {
+          showToast('복사에 실패했습니다.');
+        }
+      }
+
+      /* =====================================================================
+         12. 30-Ending Encyclopedia & Keyword Dictionary Renderers
+      ===================================================================== */
+      function renderDexGrid() {
+        const grid = document.getElementById('dex-grid');
+        grid.innerHTML = '';
+        const list = currentDexFilter === 'ALL' ? ENDINGS : ENDINGS.filter(e => e.rank === currentDexFilter);
+
+        list.forEach(e => {
+          const isUnlocked = saveData.unlocked.includes(e.id);
+          const card = document.createElement('div');
+          const isSecret = !isUnlocked && e.rank === 'S+';
+          card.className = 'dex-card bevel-out ' + (isUnlocked ? 'unlocked' : (isSecret ? 'secret' : 'locked'));
+
+          if (isUnlocked) {
+            card.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong class="mono">#${e.num}</strong>
+                <span class="rank-stamp ${RANK_CLASS[e.rank]}">${e.rank}</span>
+              </div>
+              <div style="font-weight:bold;color:var(--navy);font-size:13px;">${e.title}</div>
+              <div style="font-size:11px;color:#555;">🎓 ${e.week}</div>
+              <div style="font-size:11.5px;color:#222;">${e.desc}</div>
+            `;
+          } else {
+            card.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong class="mono">#${e.num}</strong>
+                <span class="rank-stamp ${RANK_CLASS[e.rank]}">${e.rank}</span>
+              </div>
+              <div style="font-weight:bold;font-size:13px;">??? (미해금)</div>
+              <div style="font-size:11.5px;font-style:italic;">"${e.riddle}"</div>
+              <div class="hint-reveal ${showAllHints ? '' : 'hidden'}"><b>해금 조건:</b> ${e.hint}</div>
+              <button type="button" class="win-btn" style="margin-top:auto;">${showAllHints ? '🙈 힌트 숨기기' : '💡 스포일러 힌트 보기'}</button>
+            `;
+            const hintBtn = card.querySelector('button');
+            const hintBox = card.querySelector('.hint-reveal');
+            hintBtn.addEventListener('click', () => {
+              Sound.click();
+              const isHidden = hintBox.classList.contains('hidden');
+              hintBox.classList.toggle('hidden', !isHidden);
+              hintBtn.textContent = isHidden ? '🙈 힌트 숨기기' : '💡 스포일러 힌트 보기';
+            });
+          }
+          grid.appendChild(card);
+        });
+      }
+
+      function renderDictGrid() {
+        const grid = document.getElementById('dict-grid');
+        grid.innerHTML = '';
+        Object.keys(KEYWORDS).forEach(kw => {
+          const info = KEYWORDS[kw];
+          const card = document.createElement('div');
+          card.className = 'dict-card';
+          card.innerHTML = `
+            <div class="dict-term">${kw}</div>
+            <div class="dict-week">🎓 ${info.week}</div>
+            <div>${info.body}</div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      function returnToIntro() {
+        Sound.click();
+        document.getElementById('bsod-screen').classList.remove('open');
+        document.getElementById('view-play').classList.add('hidden');
+        document.getElementById('view-ending').classList.add('hidden');
+        document.getElementById('hud-panel').classList.add('hidden');
+        document.getElementById('view-intro').classList.remove('hidden');
+        document.getElementById('win-title-text').textContent = '1995년 사업자등록 & 창업 시작 - GAME_CEO_95.EXE';
+        document.getElementById('company-input').value = saveData.company;
+        refreshCounters();
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('tray-clock').textContent = `${hh}:${mm}`;
+      }
+
+      /* =====================================================================
+         13. DOMContentLoaded Initialization & Event Bindings
+      ===================================================================== */
+      document.addEventListener('DOMContentLoaded', () => {
+        loadSave();
+        refreshCounters();
+        renderDictGrid();
+        updateClock();
+        setInterval(updateClock, 30000);
+        document.getElementById('company-input').value = saveData.company;
+
+        // Boot Splash with Random Trivia Tip (Auto-hides in 2.2s or immediately on click)
+        const splash = document.getElementById('boot-splash');
+        const bootBar = document.getElementById('boot-bar-fill');
+        document.getElementById('boot-tip-text').textContent = getRandomTip();
+        const dismissSplash = () => splash.classList.add('gone');
+        splash.addEventListener('click', dismissSplash);
+        document.getElementById('btn-skip-boot').addEventListener('click', (e) => {
+          e.stopPropagation();
+          dismissSplash();
+        });
+        setTimeout(() => { bootBar.style.width = '100%'; }, 50);
+        setTimeout(dismissSplash, 2200);
+
+        // Desktop Icons
+        document.getElementById('ico-game').addEventListener('click', () => {
+          Sound.click();
+          document.getElementById('main-window').classList.remove('hidden');
+        });
+        document.getElementById('ico-dex').addEventListener('click', () => { renderDexGrid(); openModal('dex-modal'); });
+        document.getElementById('ico-dict').addEventListener('click', () => openModal('dict-modal'));
+        document.getElementById('ico-course').addEventListener('click', () => openModal('course-modal'));
+
+        // Main Window Controls & Menubar
+        document.getElementById('btn-min').addEventListener('click', () => {
+          Sound.click();
+          document.getElementById('main-window').classList.add('hidden');
+          showToast('작업표시줄의 GAME_CEO_95.EXE를 누르면 복원됩니다.');
+        });
+        document.getElementById('btn-max').addEventListener('click', () => {
+          Sound.click();
+          showToast('Windows 95 최적 해상도로 실행 중입니다!');
+        });
+        document.getElementById('btn-close-main').addEventListener('click', () => {
+          Sound.bad();
+          showToast('CEO는 퇴근할 수 없습니다!');
+        });
+        document.getElementById('task-main').addEventListener('click', () => {
+          Sound.click();
+          document.getElementById('main-window').classList.remove('hidden');
+        });
+
+        document.getElementById('menu-new').addEventListener('click', returnToIntro);
+        document.getElementById('menu-dex').addEventListener('click', () => { renderDexGrid(); openModal('dex-modal'); });
+        document.getElementById('menu-dict').addEventListener('click', () => openModal('dict-modal'));
+        document.getElementById('menu-course').addEventListener('click', () => openModal('course-modal'));
+
+        // Intro Buttons
+        document.getElementById('btn-rand-company').addEventListener('click', () => {
+          Sound.click();
+          const pick = RANDOM_COMPANIES[Math.floor(Math.random() * RANDOM_COMPANIES.length)];
+          document.getElementById('company-input').value = pick;
+        });
+        document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+        document.getElementById('company-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') startNewGame();
+        });
+        document.getElementById('btn-intro-dex').addEventListener('click', () => { renderDexGrid(); openModal('dex-modal'); });
+        document.getElementById('btn-intro-course').addEventListener('click', () => openModal('course-modal'));
+
+        // Ending View & Template Switcher
+        document.querySelectorAll('#tpl-switcher .tpl-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            Sound.click();
+            currentTemplate = btn.dataset.tpl;
+            updateTemplateButtons();
+            if (lastEnding && game) {
+              drawResultCard('ending-canvas', lastEnding, game.company, game.stats, currentTemplate);
+            }
+          });
+        });
+        document.getElementById('btn-dl-ending').addEventListener('click', () => downloadCanvasCard('ending-canvas'));
+        document.getElementById('btn-end-restart').addEventListener('click', returnToIntro);
+        document.getElementById('btn-end-dex').addEventListener('click', () => { renderDexGrid(); openModal('dex-modal'); });
+        document.getElementById('btn-end-copy').addEventListener('click', copyShareText);
+
+        // BSOD Buttons
+        document.getElementById('btn-bsod-reboot').addEventListener('click', returnToIntro);
+        document.getElementById('btn-bsod-dl').addEventListener('click', () => downloadCanvasCard('bsod-canvas'));
+        document.getElementById('btn-bsod-dex').addEventListener('click', () => {
+          document.getElementById('bsod-screen').classList.remove('open');
+          renderDexGrid();
+          openModal('dex-modal');
+        });
+
+        // Result Modal & Notepad
+        document.getElementById('btn-res-x').addEventListener('click', proceedNextRound);
+        document.getElementById('btn-res-next').addEventListener('click', proceedNextRound);
+        document.getElementById('btn-close-np').addEventListener('click', closeNotepad);
+        document.getElementById('btn-close-np2').addEventListener('click', closeNotepad);
+
+        // Delegated Click for Keyword Links (.kw-link)
+        document.addEventListener('click', (e) => {
+          const kwEl = e.target.closest('.kw-link');
+          if (kwEl && kwEl.dataset.kw) {
+            e.stopPropagation();
+            openNotepad(kwEl.dataset.kw);
+          }
+        });
+
+        // Delegated Close for Modals
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+
+        // Encyclopedia Filters & Global Hint Toggle
+        document.querySelectorAll('#dex-filters .filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            Sound.click();
+            currentDexFilter = btn.dataset.filter;
+            document.querySelectorAll('#dex-filters .filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderDexGrid();
+          });
+        });
+        document.getElementById('btn-toggle-all-hints').addEventListener('click', (e) => {
+          Sound.click();
+          showAllHints = !showAllHints;
+          e.target.textContent = showAllHints ? '🙈 스포일러 힌트 전체 숨기기' : '💡 스포일러 힌트 전체 보기';
+          renderDexGrid();
+        });
+
+        // Start Menu & Mute
+        const toggleMuteFn = () => {
+          const isMuted = Sound.toggle();
+          document.getElementById('mute-btn').textContent = isMuted ? '🔇' : '🔊';
+          showToast(isMuted ? '🔇 사운드가 꺼졌습니다.' : '🔊 8비트 사운드가 켜졌습니다.');
+        };
+        document.getElementById('mute-btn').addEventListener('click', toggleMuteFn);
+
+        document.getElementById('btn-start-menu').addEventListener('click', (e) => {
+          e.stopPropagation();
+          Sound.click();
+          document.getElementById('start-menu').classList.toggle('open');
+        });
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('#start-menu') && !e.target.closest('#btn-start-menu')) {
+            closeStartMenu();
+          }
+        });
+
+        document.getElementById('sm-new').addEventListener('click', () => { closeStartMenu(); returnToIntro(); });
+        document.getElementById('sm-dex').addEventListener('click', () => { closeStartMenu(); renderDexGrid(); openModal('dex-modal'); });
+        document.getElementById('sm-dict').addEventListener('click', () => { closeStartMenu(); openModal('dict-modal'); });
+        document.getElementById('sm-course').addEventListener('click', () => { closeStartMenu(); openModal('course-modal'); });
+        document.getElementById('sm-mute').addEventListener('click', () => { closeStartMenu(); toggleMuteFn(); });
+        document.getElementById('sm-reset').addEventListener('click', () => { closeStartMenu(); openModal('reset-modal'); });
+
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          saveData = { unlocked: [], hasDiedOnce: false, plays: 0, bestRank: null, company: '흑석소프트' };
+          persistSave();
+          refreshCounters();
+          closeModal('reset-modal');
+          showToast('🗑️ 모든 저장 데이터가 초기화되었습니다.');
+        });
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+          if (document.getElementById('bsod-screen').classList.contains('open') && e.code === 'Space') {
+            e.preventDefault();
+            returnToIntro();
+            return;
+          }
+          if (document.getElementById('result-modal').classList.contains('open') && e.key === 'Enter') {
+            e.preventDefault();
+            proceedNextRound();
+            return;
+          }
+          if (!document.getElementById('view-play').classList.contains('hidden') &&
+              !document.getElementById('result-modal').classList.contains('open') &&
+              !document.getElementById('popup-storm-layer').classList.contains('open') &&
+              !document.getElementById('round-loader').classList.contains('open')) {
+            const idx = parseInt(e.key, 10) - 1;
+            if (idx >= 0 && game && game.currentChoices && game.currentChoices[idx]) {
+              const r = getEffectiveRound(game.roundIdx);
+              handleChoice(game.currentChoices[idx], r);
+            }
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
